@@ -83,7 +83,12 @@ function Hero({ sessions }: { sessions: Session[] }) {
     el.addEventListener("scroll", on, { passive: true });
     return () => el.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => ref.current?.scrollTo({ left: 0 }), [sessions]);
+  // back to the first card when the filter changes. Braces matter: newer Chrome
+  // returns a promise from scrollTo, and React would try to call it as a cleanup.
+  const ids = sessions.map((s) => s.id).join();
+  useEffect(() => {
+    ref.current?.scrollTo({ left: 0 });
+  }, [ids]);
   return (
     <div ref={ref} className="hscroll" data-tour="hero" style={{ gap: 12, paddingTop: 8, paddingBottom: 4 }}>
       {sessions.map((s, i) => <HeroCard key={s.id} s={s} playing={i === cur} i={i} />)}

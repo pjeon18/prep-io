@@ -19,7 +19,9 @@ import You from "./screens/You";
 import Search from "./screens/Search";
 
 export default function App() {
-  useEffect(() => startFloor(), []);
+  useEffect(() => {
+    startFloor();
+  }, []);
   useEffect(() => {
     if (!useStore.getState().onboarded) useNav.getState().reset([{ name: "welcome" }]);
   }, []);
