@@ -38,5 +38,11 @@ the tour, at either size. Before and after captures are in `docs/revamp/`.
   off CSS animation, and Framer's `MotionConfig reducedMotion="user"` drops
   movement from springs.
 
+2026-12-01 follow-up: Paul hit a crash on start in Chrome 157 ("n is not a
+function"). Cause: an effect returned `scrollTo`'s promise. Reproduced by
+making scroll methods return a promise in headless Chromium; after the fix
+the live site and the full tour run clean under that patch. A startup error
+now shows on screen instead of a blank page.
+
 Not verified: physical devices, Safari and Firefox, and the deployed build
 (not pushed). The launch film is still V6.

@@ -106,5 +106,9 @@ phone has the demo controls) · `npm run build`
   a new room can mount before the old one finishes animating out.
 - Tour targets are `data-tour` attributes. Rename one and the tour stops with
   "The tour lost its place"; run it headless after UI changes.
+- Always give `useEffect` a braced body. Newer Chrome returns a promise from
+  `scrollTo` and friends, and an expression body hands it to React as the
+  cleanup, which crashes the app on start (fixed 2026-12-01, 8ec714d).
+  `index.html` shows any startup error on screen with the stack.
 - Don't run the film render in parallel with other headless tests; it
   crashed once from contention.
