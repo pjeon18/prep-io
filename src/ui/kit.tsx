@@ -1,5 +1,5 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type HTMLMotionProps } from "framer-motion";
-import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { asset } from "../lib/assets";
 import { useStore } from "../store/useStore";
 import { useNav } from "../store/nav";
@@ -93,23 +93,28 @@ const LOGOS: Record<string, { src: string; bg: string; pad: number }> = {
   airbnb: { src: "logos/airbnb.svg", bg: "#ff385c", pad: 0.22 },
 };
 
-export function Logo({ c, size = 44 }: { c: Company; size?: number }) {
+export function Logo({ c, size = 44, className = "", style }: { c: Company; size?: number; className?: string; style?: CSSProperties }) {
   const l = LOGOS[c.id];
   if (!l)
     return (
-      <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.28, background: c.tone, fontSize: size * 0.46 }}>
+      <span className={`logo ${className}`} style={{ width: size, height: size, borderRadius: size * 0.28, background: c.tone, fontSize: size * 0.46, ...style }}>
         {c.name.charAt(0)}
       </span>
     );
   return (
     <span
-      className="logo"
+      className={`logo ${className}`}
       aria-label={c.name}
-      style={{ width: size, height: size, borderRadius: size * 0.26, background: l.bg, padding: size * l.pad, overflow: "hidden", boxShadow: l.bg === "#fff" ? "inset 0 0 0 1px rgba(17,17,18,.08)" : undefined }}
+      style={{ width: size, height: size, borderRadius: size * 0.26, background: l.bg, padding: size * l.pad, overflow: "hidden", boxShadow: l.bg === "#fff" ? "inset 0 0 0 1px rgba(17,17,18,.08)" : undefined, ...style }}
     >
       <img src={asset(l.src)} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
     </span>
   );
+}
+
+/** A company logo pinned to a photo corner: a light ring and soft shadow so it reads on any frame. */
+export function LogoBadge({ c, size, className }: { c: Company; size: number; className: string }) {
+  return <Logo c={c} size={size} className={`absolute ${className}`} style={{ boxShadow: "0 0 0 1.5px rgba(255,255,255,.92), 0 6px 14px -4px rgba(0,0,0,.45)" }} />;
 }
 
 export function Name({ host, size = 16, className = "" }: { host: Host; size?: number; className?: string }) {

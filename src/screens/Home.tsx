@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SESSIONS, companyOf, findHost, type Kind, type Session } from "../data/seed";
 import { useStore } from "../store/useStore";
 import { rectOf, useNav } from "../store/nav";
-import { BellToggle, Chips, Face, HostMedia, Initial, Live, Name, Press, Roll, Watching, arrive, poster, PressCard } from "../ui/kit";
+import { BellToggle, Chips, Face, HostMedia, Initial, Live, LogoBadge, Name, Press, Roll, Watching, arrive, poster, PressCard } from "../ui/kit";
 import { clock, duration, startsAt, useNow } from "../lib/format";
 import { Search } from "../components/icons";
 import { motion } from "framer-motion";
@@ -116,6 +116,7 @@ function HeroCard({ s, playing, i }: { s: Session; playing: boolean; i: number }
           <Live />
           <Watching id={s.id} />
         </div>
+        <LogoBadge c={companyOf(s)} size={34} className="right-3.5 top-3.5" />
         <div className="absolute inset-x-4 bottom-4 text-white">
           <div className="row" style={{ gap: 8 }}>
             <Face id={s.hostId} size={28} ring />
@@ -165,6 +166,7 @@ function LiveRow({ s }: { s: Session }) {
       <div ref={ref} className="relative flex-none overflow-hidden" style={{ width: 84, height: 108, borderRadius: 16 }}>
         <img className="media" src={poster(s.hostId)} alt="" />
         <span className="live absolute left-1.5 top-1.5" style={{ height: 20, fontSize: 11, padding: "0 6px", borderRadius: 6 }}>LIVE</span>
+        <LogoBadge c={companyOf(s)} size={24} className="bottom-1.5 right-1.5" />
       </div>
       <div className="grow">
         <p className="h3 clamp2">{s.title}</p>
@@ -182,6 +184,7 @@ function RecCard({ s }: { s: Session }) {
     <Press tour={`rec-${s.id}`} className="flex-none text-left" style={{ width: 200 }} onClick={() => push({ name: "session", id: s.id })}>
       <div className="relative overflow-hidden" style={{ width: 200, height: 250, borderRadius: 22, boxShadow: "var(--shadow-card)" }}>
         <img className="media" src={poster(s.hostId)} alt="" />
+        <LogoBadge c={companyOf(s)} size={32} className="bottom-2.5 left-2.5" />
         <span className="count absolute bottom-2.5 right-2.5">{duration(s.durationMin)}</span>
       </div>
       <p className="h3 clamp2 mt-2.5">{s.title}</p>
