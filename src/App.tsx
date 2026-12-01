@@ -6,6 +6,7 @@ import { startFloor } from "./lib/sim";
 import { Press, Sheet, StatusBar, Toast, spring } from "./ui/kit";
 import { Broadcast, Building, Calendar, Home as HomeIcon, HomeFill } from "./components/icons";
 import { DemoPanel } from "./tour/DemoPanel";
+import { useTour, watch } from "./tour/tour";
 import { Finger } from "./tour/Finger";
 import Home from "./screens/Home";
 import Schedule from "./screens/Schedule";
@@ -19,19 +20,37 @@ import You from "./screens/You";
 import Channel from "./screens/Channel";
 import Search from "./screens/Search";
 
+// ?demo: no side panel. The phone alone, the tour runs on its own, and the caption sits under the phone.
+const DEMO = new URLSearchParams(location.search).has("demo");
+
+function DemoCaption() {
+  const caption = useTour((s) => s.caption);
+  const mode = useTour((s) => s.mode);
+  if (mode !== "watch" || !caption) return null;
+  return (
+    <AnimatePresence mode="wait">
+      <motion.p key={caption} className="democap" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>{caption}</motion.p>
+    </AnimatePresence>
+  );
+}
+
 export default function App() {
   useEffect(() => {
     startFloor();
+    if (DEMO) setTimeout(watch, 900);
   }, []);
   useEffect(() => {
     if (!useStore.getState().onboarded) useNav.getState().reset([{ name: "welcome" }]);
   }, []);
   return (
     <div className="stage">
-      <Device>
-        <Phone />
-      </Device>
-      <DemoPanel />
+      <div className="col">
+        <Device>
+          <Phone />
+        </Device>
+        {DEMO && <DemoCaption />}
+      </div>
+      {!DEMO && <DemoPanel />}
     </div>
   );
 }
