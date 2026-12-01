@@ -16,10 +16,14 @@
         function show(msg) {
           var r = document.getElementById("root");
           if (!r || r.childElementCount) return;
-          r.innerHTML = '<div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#111112;max-width:420px;margin:15vh auto;padding:0 24px"><p style="font-size:22px;font-weight:650;margin:0 0 8px">Prep.io couldn\'t start in this browser.</p><p style="margin:0;color:#52525b">' + String(msg).replace(/</g, "&lt;") + "</p></div>";
+          r.innerHTML = '<div style="font:16px/1.5 -apple-system,system-ui,sans-serif;color:#111112;max-width:420px;margin:15vh auto;padding:0 24px"><p style="font-size:22px;font-weight:650;margin:0 0 8px">Prep.io couldn\'t start in this browser.</p><p style="margin:0;color:#52525b;white-space:pre-wrap;font-size:13px;user-select:text">' + String(msg).replace(/</g, "&lt;") + "</p></div>";
         }
-        window.addEventListener("error", function (e) { show(e.message || "A script failed to load."); }, true);
-        window.addEventListener("unhandledrejection", function (e) { show((e.reason && e.reason.message) || e.reason); });
+        function detail(err, msg) {
+          var stack = err && err.stack ? String(err.stack).split("\n").slice(0, 6).join("\n") : "";
+          return (msg || "A script failed to load.") + "\n\n" + stack + "\n\n" + navigator.userAgent;
+        }
+        window.addEventListener("error", function (e) { show(detail(e.error, e.message)); }, true);
+        window.addEventListener("unhandledrejection", function (e) { show(detail(e.reason, e.reason && e.reason.message)); });
         setTimeout(function () { show("It took too long to load. Try reloading the page."); }, 8000);
       })();
     </script>
