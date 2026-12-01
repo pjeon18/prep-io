@@ -1,31 +1,129 @@
-import { useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { Nav } from "./components/Nav";
-import { DebugPanel } from "./components/DebugPanel";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, type ReactNode } from "react";
+import { useStore } from "./store/useStore";
+import { useNav, type Entry, type Route, type Tab } from "./store/nav";
 import { startFloor } from "./lib/sim";
+import { Press, StatusBar, Toast, spring } from "./ui/kit";
+import { Broadcast, Building, Calendar, Home as HomeIcon, HomeFill } from "./components/icons";
+import { DemoPanel } from "./tour/DemoPanel";
+import { Finger } from "./tour/Finger";
 import Home from "./screens/Home";
-import SessionPage from "./screens/Session";
-import Events from "./screens/Events";
+import Schedule from "./screens/Schedule";
 import { Companies, Company } from "./screens/Companies";
+import Room from "./screens/Room";
+import SessionPage from "./screens/Session";
+import HostPage from "./screens/Host";
 import GoLive from "./screens/GoLive";
+import { Welcome, Onboard } from "./screens/Onboarding";
+import You from "./screens/You";
+import Search from "./screens/Search";
 
 export default function App() {
-  const loc = useLocation();
   useEffect(() => startFloor(), []);
-  useEffect(() => window.scrollTo(0, 0), [loc.pathname]);
+  useEffect(() => {
+    if (!useStore.getState().onboarded) useNav.getState().reset([{ name: "welcome" }]);
+  }, []);
+  return (
+    <div className="stage">
+      <div className="device">
+        <div className="island" />
+        <div className="screen">
+          <Phone />
+        </div>
+      </div>
+      <DemoPanel />
+    </div>
+  );
+}
+
+function Phone() {
+  const stack = useNav((s) => s.stack);
   return (
     <>
-      <Nav />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/session/:id" element={<SessionPage />} />
-        <Route path="/events" element={<Events />} />
-        <Route path="/companies" element={<Companies />} />
-        <Route path="/company/:id" element={<Company />} />
-        <Route path="/go-live" element={<GoLive />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <DebugPanel />
+      <Tabs dimmed={stack.length > 0} />
+      <AnimatePresence initial={false}>
+        {stack.map((e, i) => (
+          <Layer key={e.key} entry={e} covered={i < stack.length - 1} />
+        ))}
+      </AnimatePresence>
+      <Toast />
+      <Finger />
     </>
   );
+}
+
+/* ---------------- the three tabs ---------------- */
+
+const TABS: { id: Tab; label: string; icon: ReactNode; on: ReactNode }[] = [
+  { id: "live", label: "Live", icon: <HomeIcon size={22} />, on: <HomeFill size={22} /> },
+  { id: "schedule", label: "Schedule", icon: <Calendar size={22} />, on: <Calendar size={22} strokeWidth={2.3} /> },
+  { id: "companies", label: "Companies", icon: <Building size={22} />, on: <Building size={22} strokeWidth={2.3} /> },
+];
+
+function Tabs({ dimmed }: { dimmed: boolean }) {
+  const tab = useNav((s) => s.tab);
+  const setTab = useNav((s) => s.setTab);
+  const push = useNav((s) => s.push);
+  const idx = TABS.findIndex((t) => t.id === tab);
+  return (
+    <motion.div className="layer" animate={{ x: dimmed ? "-28%" : 0 }} transition={spring.nav}>
+      <StatusBar />
+      <motion.div className="absolute inset-0 flex" animate={{ x: `${-idx * 100}%` }} transition={spring.nav}>
+        <div className="relative h-full w-full flex-none"><Home /></div>
+        <div className="relative h-full w-full flex-none"><Schedule /></div>
+        <div className="relative h-full w-full flex-none"><Companies /></div>
+      </motion.div>
+      <div className="fade-bottom" />
+      <div className="tabbar">
+        <div className="pillbar">
+          {TABS.map((t) => (
+            <Press key={t.id} tour={`tab-${t.id}`} className={`tb ${tab === t.id ? "on" : ""}`} onClick={() => setTab(t.id)}>
+              {tab === t.id && <motion.i layoutId="tabsel" className="sel" transition={spring.nav} />}
+              {tab === t.id ? t.on : t.icon}
+              {t.label}
+            </Press>
+          ))}
+        </div>
+        <Press tour="fab" aria-label="Go live" className="fab" onClick={() => push({ name: "golive" })}>
+          <Broadcast size={26} />
+        </Press>
+      </div>
+      <motion.div className="dim" animate={{ opacity: dimmed ? 0.1 : 0 }} transition={spring.nav} />
+    </motion.div>
+  );
+}
+
+/* ---------------- pushed screens ---------------- */
+
+const tone = (r: Route) => (r.name === "room" || r.name === "golive" ? "dark" : r.name === "welcome" ? "flare" : r.name === "onboard" || r.name === "search" ? "white" : "");
+
+function Layer({ entry, covered }: { entry: Entry; covered: boolean }) {
+  const { route, from } = entry;
+  const grow = !!from;
+  // a card grows into the screen from where it sat; everything else slides in from the right
+  const clipFrom = from ? `inset(${from.y}px ${from.W - from.x - from.w}px ${from.H - from.y - from.h}px ${from.x}px round 24px)` : undefined;
+  const sheetLike = route.name === "search" || route.name === "golive";
+  const initial = grow ? { clipPath: clipFrom } : sheetLike ? { y: "100%" } : route.name === "welcome" ? { opacity: 0 } : { x: "100%" };
+  const animate = grow ? { clipPath: "inset(0px 0px 0px 0px round 0px)", x: covered ? "-28%" : 0 } : { x: covered ? "-28%" : 0, y: 0, opacity: 1 };
+  const exit = grow ? { clipPath: clipFrom, transition: spring.grow } : sheetLike ? { y: "100%" } : route.name === "welcome" ? { opacity: 0 } : { x: "100%" };
+  return (
+    <motion.div className={`layer ${tone(route)}`} style={{ zIndex: 10 }} initial={initial} animate={animate} exit={exit} transition={grow ? spring.grow : sheetLike ? spring.sheet : spring.nav}>
+      <Screen route={route} />
+      <motion.div className="dim" animate={{ opacity: covered ? 0.1 : 0 }} transition={spring.nav} />
+    </motion.div>
+  );
+}
+
+function Screen({ route }: { route: Route }) {
+  switch (route.name) {
+    case "welcome": return <Welcome />;
+    case "onboard": return <Onboard step={route.step} />;
+    case "room": return <Room id={route.id} />;
+    case "session": return <SessionPage id={route.id} />;
+    case "host": return <HostPage id={route.id} />;
+    case "company": return <Company id={route.id} />;
+    case "golive": return <GoLive />;
+    case "you": return <You />;
+    case "search": return <Search />;
+  }
 }

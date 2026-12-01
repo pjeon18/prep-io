@@ -1,268 +1,261 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { SESSIONS, findCompany, findHost } from "../data/seed";
-import { useStore, type Caption } from "../store/useStore";
+import { findCompany, findHost } from "../data/seed";
+import { useStore, type Question } from "../store/useStore";
+import { useNav } from "../store/nav";
 import { startStudio, stopStudio } from "../lib/sim";
-import { Stage } from "../components/Stage";
-import { Avatar, CompanyLogo } from "../components/people";
-import { Button, Count, Name, Words } from "../components/ui";
-import { pageIn } from "../components/Nav";
-import { Check, Up } from "../components/icons";
 import { timecode, useNow } from "../lib/format";
-import { ease, spring } from "../lib/motion";
+import { Face, HostMedia, Live, Name, Press, Roll, Sheet, StatusBar, Watching, pop } from "../ui/kit";
+import { Briefcase, Check, Flip, Mic, Up, X } from "../components/icons";
 
-/* The demo host: a verified Stripe recruiter. */
+/* You go live as a verified Stripe recruiter. */
 const ME = findHost("priya");
 const CO = findCompany(ME.companyId);
 
-function useMySession(title?: string) {
-  return useMemo(() => ({ ...SESSIONS[0], id: "mine", status: "live" as const, title: title || "Your session" }), [title]);
-}
-
-/** The title as it will look on the stage. */
-function LowerThird({ title }: { title: string }) {
+export default function GoLive() {
+  const studio = useStore((x) => x.studio);
+  const [counting, setCounting] = useState(false);
+  const [endedAfter, setEndedAfter] = useState(0);
+  useEffect(() => {
+    if (!useStore.getState().studio) useStore.getState().studioSetup({});
+    return () => {
+      stopStudio();
+      useStore.getState().closeStudio();
+    };
+  }, []);
+  const phase = studio?.phase ?? "setup";
   return (
-    <div className="absolute inset-x-[4%] bottom-[7%] flex items-center gap-4 rounded-[20px] bg-white/92 p-4 shadow-lift backdrop-blur-md" style={{ fontSize: "clamp(12px, 2cqw, 18px)" }}>
-      <Avatar who={ME.id} size={44} />
-      <div className="min-w-0">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p key={title || "empty"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className={`truncate font-semibold ${title ? "text-ink" : "text-ink-3"}`} style={{ fontSize: "1.15em" }}>
-            {title || "Your title shows here"}
-          </motion.p>
-        </AnimatePresence>
-        <p className="truncate text-ink-2">{ME.name} at {CO.name}</p>
-      </div>
+    <div className="absolute inset-0 on-dark">
+      <motion.div className="absolute inset-0" animate={{ scale: phase === "ended" ? 1.08 : 1, filter: phase === "ended" ? "blur(18px)" : "blur(0px)" }} transition={{ duration: 0.8 }}>
+        <HostMedia hostId={ME.id} playing={phase !== "ended"} />
+      </motion.div>
+      <div className="shade-top" style={{ height: 360, background: "linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.28) 60%, rgba(0,0,0,0))" }} />
+      <div className="shade-bot" style={{ height: "48%" }} />
+      <StatusBar light />
+      {phase === "setup" && !counting && <Setup onGo={() => setCounting(true)} />}
+      <AnimatePresence>{counting && <Countdown onDone={() => (setCounting(false), useStore.getState().goLive(), startStudio())} />}</AnimatePresence>
+      {phase === "live" && <Console onEnd={(ms) => (setEndedAfter(ms), stopStudio(), useStore.getState().endStudio())} />}
+      <AnimatePresence>{phase === "ended" && <Summary ms={endedAfter} />}</AnimatePresence>
     </div>
   );
 }
 
-/* ---------------- 3, 2, 1 ---------------- */
+/* ---------------- the camera, with your title typed onto it ---------------- */
+
+function Setup({ onGo }: { onGo: () => void }) {
+  const studio = useStore((x) => x.studio);
+  const patch = useStore((x) => x.studioSetup);
+  const pop_ = useNav((x) => x.pop);
+  const [roles, setRoles] = useState(false);
+  const title = studio?.title ?? "";
+  const kind = studio?.kind ?? "hiring";
+  const picked = studio?.roleIds ?? [];
+  return (
+    <>
+      <div className="absolute inset-x-4 top-[56px] between">
+        <Press tour="golive-close" aria-label="Close" className="iconbtn glass" onClick={pop_}><X size={20} /></Press>
+        <div className="row" style={{ gap: 10 }}>
+          <span className="iconbtn glass"><Flip size={20} /></span>
+          <span className="iconbtn glass"><Mic size={20} /></span>
+        </div>
+      </div>
+      <div className="absolute inset-x-5 top-[122px]">
+        <div className="row text-white" style={{ gap: 10 }}>
+          <Face id={ME.id} size={34} ring />
+          <span className="text-[15px] font-[650]"><Name host={ME} size={15} /></span>
+          <span className="text-[15px] text-white/75">{CO.name}</span>
+        </div>
+        <textarea
+          data-tour="golive-title"
+          value={title}
+          maxLength={80}
+          rows={3}
+          onChange={(e) => patch({ title: e.target.value.replace(/\n/g, "") })}
+          placeholder="Add a title"
+          className="mt-4 w-full resize-none bg-transparent text-[30px] font-[700] leading-[1.12] tracking-[-0.025em] text-white outline-none placeholder:text-white/55"
+          style={{ textShadow: "0 2px 18px rgba(0,0,0,.35)" }}
+        />
+        <p className="text-[13px] font-semibold text-white/70 tnum">{title.length} of 80</p>
+      </div>
+
+      <div className="absolute inset-x-5 bottom-8">
+        <p className="mb-2 text-[14px] font-semibold text-white/80">You're talking as</p>
+        <div className="grid grid-cols-2 gap-2">
+          {([["hiring", "A recruiter"], ["inside", "Someone in the job"]] as const).map(([k, label]) => (
+            <Press key={k} tour={`kind-${k}`} className="h-[46px] rounded-[16px] text-[15px] font-[650]" style={kind === k ? { background: "#fff", color: "var(--ink)" } : { background: "rgba(255,255,255,.16)", color: "#fff", backdropFilter: "blur(14px)" }} onClick={() => patch({ kind: k })}>
+              {label}
+            </Press>
+          ))}
+        </div>
+        <Press tour="pin-roles" className="mt-2 row h-[46px] w-full rounded-[16px] px-4 text-left text-[15px] font-[650] text-white" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(14px)" }} onClick={() => setRoles(true)}>
+          <Briefcase size={18} /><span className="grow">Pin open roles</span><span className="text-white/75">{picked.length ? `${picked.length} pinned` : "None"}</span>
+        </Press>
+        <Press tour="go" disabled={!title.trim()} className="btn white mt-4" style={title.trim() ? undefined : { background: "rgba(255,255,255,.3)", color: "rgba(255,255,255,.75)" }} onClick={onGo}>
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--live)" }} /> Go live
+        </Press>
+      </div>
+
+      <Sheet open={roles} onClose={() => setRoles(false)} height="auto">
+        <div className="px-5 pb-8 pt-2">
+          <h2 className="h2">Pin roles from {CO.name}</h2>
+          <p className="body mt-1">Viewers can save or apply while you talk.</p>
+          <div className="mt-3">
+            {CO.roles.map((r) => {
+              const on = picked.includes(r.id);
+              return (
+                <Press key={r.id} className="row w-full py-3.5 text-left" style={{ borderBottom: "1px solid var(--line)" }} onClick={() => patch({ roleIds: on ? picked.filter((x) => x !== r.id) : [...picked, r.id] })}>
+                  <div className="grow"><p className="h3">{r.title}</p><p className="meta">{r.location}</p></div>
+                  <span className="grid h-7 w-7 place-items-center rounded-full" style={on ? { background: "var(--g)", color: "#fff" } : { boxShadow: "inset 0 0 0 2px #d4d4d8" }}>{on && <Check size={15} strokeWidth={3} />}</span>
+                </Press>
+              );
+            })}
+          </div>
+          <Press className="btn mt-5" onClick={() => setRoles(false)}>Done</Press>
+        </div>
+      </Sheet>
+    </>
+  );
+}
 
 function Countdown({ onDone }: { onDone: () => void }) {
   const [n, setN] = useState(3);
   useEffect(() => {
-    if (n === 0) { const t = setTimeout(onDone, 350); return () => clearTimeout(t); }
-    const t = setTimeout(() => setN(n - 1), 800);
+    if (n === 0) return void onDone();
+    const t = setTimeout(() => setN(n - 1), 900);
     return () => clearTimeout(t);
-  }, [n, onDone]);
+  }, [n]);
   return (
-    <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-brand" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
+    <motion.div className="absolute inset-0 grid place-items-center" style={{ background: "rgba(0,0,0,.35)", zIndex: 30 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <AnimatePresence mode="popLayout">
-        <motion.span
-          key={n}
-          className="text-[min(42vw,360px)] font-[650] leading-none tracking-[-0.06em] text-white tabular-nums"
-          initial={{ scale: 0.4, opacity: 0, filter: "blur(12px)" }}
-          animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-          exit={{ scale: 1.6, opacity: 0, filter: "blur(10px)" }}
-          transition={spring.ui}
-        >
-          {n === 0 ? "Live" : n}
-        </motion.span>
+        {n > 0 && (
+          <motion.span key={n} className="text-[160px] font-[750] tracking-[-0.05em] text-white tnum" initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.5, ease: pop }}>
+            {n}
+          </motion.span>
+        )}
       </AnimatePresence>
     </motion.div>
   );
 }
 
-/* ---------------- setup ---------------- */
+/* ---------------- on air: you pick what to answer ---------------- */
 
-function Setup() {
-  const st = useStore((s) => s.studio);
-  const patch = useStore((s) => s.studioSetup);
-  const goLive = useStore((s) => s.goLive);
-  const [counting, setCounting] = useState(false);
-  const title = st?.title ?? "";
-  const roleIds = st?.roleIds ?? [];
-  const kind = st?.kind ?? "hiring";
-  const session = useMySession(title);
+function Console({ onEnd }: { onEnd: (ms: number) => void }) {
+  const studio = useStore((x) => x.studio)!;
+  const markAnswered = useStore((x) => x.markAnswered);
+  const now = useNow(1000);
+  const [onStage, setOnStage] = useState<number | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const open = useMemo(() => studio.questions.filter((q) => !q.answered).sort((a, b) => b.votes - a.votes), [studio.questions]);
+  const answered = studio.questions.filter((q) => q.answered).length;
+  const staged = studio.questions.find((q) => q.id === onStage);
+  const chat = studio.chat.slice(-5);
+  const answer = (q: Question) => {
+    if (onStage !== null) markAnswered(onStage);
+    setOnStage(q.id);
+  };
+  const done = () => (onStage !== null && markAnswered(onStage), setOnStage(null));
 
   return (
-    <motion.main {...pageIn} className="wrap pb-40 pt-10 md:pt-14">
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-        <div className="min-w-0">
-          <Words text="Go live" className="t-display text-ink" />
-          <div className="mt-8 flex items-center gap-4">
-            <Avatar who={ME.id} size={52} />
-            <p className="t-meta"><Name host={ME} className="text-[18px] font-semibold text-ink" /><br />{ME.title} at {CO.name}</p>
-          </div>
+    <>
+      <div className="absolute inset-x-4 top-[56px] between">
+        <div className="row" style={{ gap: 6 }}>
+          <Live />
+          <Watching value={studio.viewers} />
+          <span className="count tnum">{timecode((now - studio.startedAt) / 1000)}</span>
+        </div>
+        <Press tour="end" className="pill" style={{ background: "rgba(229,72,77,.92)", color: "#fff", height: 34 }} onClick={() => setConfirm(true)}>End</Press>
+      </div>
+      <p className="absolute inset-x-5 top-[100px] text-[20px] font-[700] leading-tight tracking-[-0.015em] text-white clamp2" style={{ textShadow: "0 2px 14px rgba(0,0,0,.35)" }}>{studio.title}</p>
 
-          <label className="mt-14 block text-[18px] font-semibold text-ink" htmlFor="title">What will you talk about?</label>
-          <textarea
-            id="title"
-            value={title}
-            onChange={(e) => patch({ title: e.target.value.replace(/\n/g, "") })}
-            placeholder="How our new-grad interviews work"
-            maxLength={80}
-            rows={2}
-            className="mt-3 w-full resize-none border-b-2 border-line bg-transparent pb-3 focus-visible:outline-none text-[clamp(28px,3vw,40px)] font-[650] leading-tight tracking-[-0.025em] text-ink outline-none transition-colors placeholder:text-ink/20 focus:border-brand"
-          />
-          <p className="mt-2 text-right text-[15px] tabular-nums text-ink-3">{title.length} of 80</p>
+      <AnimatePresence>
+        {staged && (
+          <motion.div key={staged.id} className="absolute inset-x-4 cd text-[var(--ink)]" style={{ top: 168, padding: "14px 16px", borderRadius: 22 }} initial={{ opacity: 0, y: -10, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.48, ease: pop }}>
+            <p className="text-[14px] font-[650]" style={{ color: "var(--g)" }}>On screen for viewers</p>
+            <p className="mt-1 text-[17px] font-[650] leading-snug">{staged.text}</p>
+            <div className="between mt-2">
+              <p className="meta">Asked by {staged.who}</p>
+              <Press tour="answered" className="pill g" style={{ height: 32 }} onClick={done}><Check size={15} /> Answered</Press>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          <p className="mt-12 text-[18px] font-semibold text-ink">You’re talking as</p>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            {([
-              ["hiring", "A recruiter", "The process and open roles"],
-              ["inside", "Someone in the job", "What the work is really like"],
-            ] as const).map(([id, label, note]) => (
-              <button key={id} onClick={() => patch({ kind: id })} className="relative rounded-[22px] border-[1.5px] border-line bg-white p-6 text-left transition-colors hover:border-ink/30">
-                {kind === id && <motion.span layoutId="kind-ring" className="absolute -inset-[1.5px] rounded-[22px] border-2 border-brand" transition={spring.ui} />}
-                <span className="block text-[20px] font-semibold text-ink">{label}</span>
-                <span className="t-meta mt-1 block">{note}</span>
-              </button>
-            ))}
-          </div>
+      <div className="absolute inset-x-4 bottom-[318px] chatfade flex h-[110px] flex-col justify-end gap-1 overflow-hidden">
+        <AnimatePresence initial={false}>
+          {chat.map((m) => (
+            <motion.p key={m.id} layout className="chatline" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: pop }}><b>{m.who}</b>{m.text}</motion.p>
+          ))}
+        </AnimatePresence>
+      </div>
 
+      <div className="sheet" style={{ height: 300, zIndex: 20 }} data-tour="host-queue">
+        <div className="grab" />
+        <div className="between px-5 pt-1">
+          <h2 className="h2">Questions</h2>
+          <span className="meta tnum">{answered} answered</span>
+        </div>
+        <div className="grow overflow-y-auto px-5 pb-6" style={{ scrollbarWidth: "none" }}>
+          {open.length === 0 && <p className="body py-6 text-center">Questions from viewers show up here, most upvoted first.</p>}
           <AnimatePresence initial={false}>
-            {kind === "hiring" && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: ease.out }} className="overflow-hidden">
-                <p className="mt-12 text-[18px] font-semibold text-ink">Roles to show viewers</p>
-                <div className="mt-3 border-t border-line">
-                  {CO.roles.map((r) => {
-                    const on = roleIds.includes(r.id);
-                    return (
-                      <button key={r.id} onClick={() => patch({ roleIds: on ? roleIds.filter((x) => x !== r.id) : [...roleIds, r.id] })} className="flex w-full items-center gap-4 border-b border-line py-5 text-left">
-                        <motion.span animate={{ backgroundColor: on ? "var(--brand)" : "#ffffff", borderColor: on ? "var(--brand)" : "var(--line)" }} className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] border-2 text-white">
-                          <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={spring.snap}><Check size={16} strokeWidth={3} /></motion.span>}</AnimatePresence>
-                        </motion.span>
-                        <span>
-                          <span className="block text-[19px] font-semibold text-ink">{r.title}</span>
-                          <span className="t-meta block">{r.location}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
+            {open.filter((q) => q.id !== onStage).map((q, i) => (
+              <motion.div key={q.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: pop }} className="row py-3" style={{ borderBottom: "1px solid var(--line)", alignItems: "flex-start" }}>
+                <span className="flex w-[34px] flex-none flex-col items-center text-[13px] font-[650] tnum" style={{ color: "var(--ink-3)" }}><Up size={14} />{q.votes}</span>
+                <div className="grow">
+                  <p className="text-[16px] font-[600] leading-snug">{q.text}</p>
+                  <p className="meta">{q.who}</p>
                 </div>
+                <Press tour={i === 0 ? "answer-top" : undefined} className="pill on" style={{ height: 34 }} onClick={() => answer(q)}>Answer</Press>
               </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div className="mt-12 flex flex-wrap items-center gap-5">
-            <Button variant="primary" size="lg" disabled={!title.trim()} onClick={() => setCounting(true)}>Go live</Button>
-            <span className="t-meta">You can end it whenever you like.</span>
-          </div>
-        </div>
-
-        <div className="lg:sticky lg:top-[110px] lg:self-start">
-          <p className="mb-4 text-[18px] font-semibold text-ink-2">How viewers will see you</p>
-          <div className="overflow-hidden rounded-[28px] shadow-stage">
-            <Stage session={session} rounded={false} badges={false} overlay={<LowerThird title={title} />} />
-          </div>
-        </div>
-      </div>
-      <AnimatePresence>{counting && <Countdown onDone={() => (setCounting(false), goLive())} />}</AnimatePresence>
-    </motion.main>
-  );
-}
-
-/* ---------------- live console ---------------- */
-
-function Console() {
-  const st = useStore((s) => s.studio)!;
-  const mark = useStore((s) => s.markAnswered);
-  const end = useStore((s) => s.endStudio);
-  const session = useMySession(st.title);
-  const now = useNow();
-  const [answering, setAnswering] = useState<number | null>(null);
-  useEffect(() => (startStudio(), stopStudio), []);
-  const open = st.questions.filter((q) => !q.answered && q.id !== answering).sort((a, b) => b.votes - a.votes);
-  const current = st.questions.find((q) => q.id === answering);
-  const done = st.questions.filter((q) => q.answered);
-  const caption: Caption | null = current ? { key: current.id, text: current.text, asker: current.who } : null;
-
-  return (
-    <motion.main {...pageIn} className="wrap pb-32 pt-6 md:pt-8">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
-        <div className="min-w-0">
-          <div className="overflow-hidden rounded-[28px] shadow-stage"><Stage session={session} caption={caption} viewers={st.viewers} rounded={false} /></div>
-          <div className="mt-9 flex flex-wrap items-start justify-between gap-6">
-            <div className="min-w-0">
-              <p className="text-[17px] font-semibold text-live">You’re live, {timecode((now - st.startedAt) / 1000)}</p>
-              <h1 className="mt-3 text-[clamp(30px,3.2vw,46px)] font-[650] leading-[1.05] tracking-[-0.03em] text-ink">{st.title}</h1>
-            </div>
-            <Button variant="danger" size="lg" onClick={end}>End session</Button>
-          </div>
-          <div className="mt-14 grid grid-cols-3 border-t border-line">
-            {([["watching now", st.viewers], ["at the most", st.peak], ["answered", done.length]] as const).map(([k, v]) => (
-              <div key={k} className="border-r border-line py-8 pr-6 last:border-r-0 [&:not(:first-child)]:pl-8">
-                <Count value={v} className="block text-[clamp(40px,4.4vw,64px)] font-[650] leading-none tracking-[-0.04em] text-ink" />
-                <p className="mt-3 text-[17px] text-ink-2">{k}</p>
-              </div>
             ))}
-          </div>
+          </AnimatePresence>
         </div>
-
-        <aside className="lg:sticky lg:top-[96px] lg:h-[calc(100vh-120px)]">
-          <div className="flex h-full min-h-[520px] flex-col">
-            <h2 className="t-h2 text-ink">Questions</h2>
-            <p className="t-meta mt-2">Pick one to answer. It shows on screen while you talk.</p>
-            <div className="mt-6 min-h-0 flex-1 overflow-y-auto">
-              <AnimatePresence>
-                {current && (
-                  <motion.div key={current.id} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={spring.glide} className="mb-4 rounded-[22px] bg-brand-soft p-5">
-                    <p className="text-[15.5px] font-semibold text-brand">You’re answering</p>
-                    <p className="mt-2 text-[21px] font-semibold leading-snug text-ink">{current.text}</p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-[15.5px] text-ink-2">From {current.who}</span>
-                      <Button variant="primary" onClick={() => (mark(current.id), setAnswering(null))}><Check size={18} /> Done</Button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {!open.length && !current && <p className="py-16 text-center text-[18px] text-ink-3">Questions show up here as people join.</p>}
-              {open.map((q) => (
-                <motion.div layout="position" key={q.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={spring.glide} className="flex gap-4 rounded-2xl px-2 py-3">
-                  <span className="flex h-[60px] w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl bg-ink/[0.05] text-[16px] font-bold text-ink"><Up size={18} /><Count value={q.votes} /></span>
-                  <div className="min-w-0 flex-1 pt-1">
-                    <p className="text-[17.5px] leading-snug text-ink">{q.text}</p>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[15px] text-ink-3">{q.who}</span>
-                      {!current && <Button variant="outline" className="!h-9 !px-4 !text-[15px]" onClick={() => setAnswering(q.id)}>Answer</Button>}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-              {done.map((q) => (
-                <p key={q.id} className="flex gap-3 px-2 py-2.5 text-[16px] leading-snug text-ink-3"><Check size={18} className="mt-0.5 shrink-0 text-brand" /> {q.text}</p>
-              ))}
-            </div>
-          </div>
-        </aside>
       </div>
-    </motion.main>
+
+      <Sheet open={confirm} onClose={() => setConfirm(false)} height="auto">
+        <div className="px-5 pb-8 pt-2">
+          <h2 className="h2">End your session?</h2>
+          <p className="body mt-1">It's saved as a recording, chaptered by the questions you answered.</p>
+          <Press tour="end-confirm" className="btn mt-5" style={{ background: "var(--live)", boxShadow: "none" }} onClick={() => (setConfirm(false), onEnd(now - studio.startedAt))}>End session</Press>
+          <Press className="btn quiet mt-1" onClick={() => setConfirm(false)}>Keep going</Press>
+        </div>
+      </Sheet>
+    </>
   );
 }
 
 /* ---------------- after ---------------- */
 
-function Summary() {
-  const st = useStore((s) => s.studio)!;
-  const close = useStore((s) => s.closeStudio);
-  const navigate = useNavigate();
-  const done = st.questions.filter((q) => q.answered);
-  const [shown, setShown] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setShown(true), 250); return () => clearTimeout(t); }, []);
-  const mins = Math.max(1, Math.round((Date.now() - st.startedAt) / 60000));
+function Summary({ ms }: { ms: number }) {
+  const studio = useStore((x) => x.studio)!;
+  const pop_ = useNav((x) => x.pop);
+  const answered = studio.questions.filter((q) => q.answered).length;
+  const tiles: [string, number | string][] = [
+    ["Peak viewers", studio.peak],
+    ["Questions asked", studio.questions.length],
+    ["Answered", answered],
+    ["Chat messages", studio.chat.length],
+  ];
   return (
-    <motion.main {...pageIn} className="wrap pb-40 pt-14 md:pt-24">
-      <Words text="Your session has ended" className="t-display max-w-[900px] text-ink" />
-      <p className="t-body mt-8 max-w-[640px]">The recording is on {CO.name}’s page, and each question you answered is a chapter people can jump to.</p>
-      <div className="mt-16 grid border-t border-line sm:grid-cols-3">
-        {([["minutes live", mins], ["people at the most", st.peak], ["questions answered", done.length]] as const).map(([k, v], i) => (
-          <motion.div key={k} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: ease.out, delay: 0.2 + i * 0.12 }} className="border-line py-10 sm:border-r sm:pr-8 sm:last:border-r-0 sm:[&:not(:first-child)]:pl-10">
-            <Count value={shown ? v : 0} className="block text-[clamp(56px,6vw,96px)] font-[650] leading-none tracking-[-0.045em] text-ink" />
-            <p className="mt-4 text-[18px] text-ink-2">{k}</p>
+    <motion.div className="absolute inset-0 flex flex-col text-[var(--ink)]" style={{ background: "var(--canvas)", zIndex: 40 }} initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 300, damping: 34 }}>
+      <StatusBar />
+      <div className="px-5" style={{ paddingTop: 70 }}>
+        <p className="body">Session ended</p>
+        <p className="big tnum mt-1">{timecode(ms / 1000)}</p>
+        <p className="h3 mt-3" style={{ textWrap: "balance" }}>{studio.title}</p>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 px-5">
+        {tiles.map(([label, n], i) => (
+          <motion.div key={label} className="cd" style={{ padding: 18, borderRadius: 22 }} initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.25 + i * 0.07, duration: 0.5, ease: pop }}>
+            <p className="text-[36px] font-[650] tracking-[-0.035em] tnum"><Roll value={Number(n)} /></p>
+            <p className="meta">{label}</p>
           </motion.div>
         ))}
       </div>
-      <div className="mt-14 flex flex-wrap gap-4">
-        <Button variant="primary" size="lg" onClick={() => (close(), navigate(`/company/${CO.id}`))}><CompanyLogo c={CO} size={26} /> See it on {CO.name}’s page</Button>
-        <Button variant="outline" size="lg" onClick={close}>Start another</Button>
+      <p className="body px-5 mt-6">Your recording is ready. Each answered question is a chapter viewers can jump to.</p>
+      <div className="grow" />
+      <div className="px-5 pb-10">
+        <Press tour="summary-done" className="btn" onClick={pop_}>Done</Press>
       </div>
-    </motion.main>
+    </motion.div>
   );
-}
-
-export default function GoLive() {
-  const phase = useStore((s) => s.studio?.phase ?? "setup");
-  return phase === "live" ? <Console /> : phase === "ended" ? <Summary /> : <Setup />;
 }

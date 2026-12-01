@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import ReactDOM from "react-dom/client";
 import { flushSync } from "react-dom";
 import "@fontsource-variable/figtree";
-import "../src/styles/tokens.css";
-import { Room, Avatar, CompanyLogo, LOOKS } from "../src/components/people";
-import { Check, Eye, Plus, Up, VerifiedBadge } from "../src/components/icons";
+import "./v6/tokens.css";
+import { Room, Avatar, CompanyLogo, LOOKS } from "./v6/people";
+import { Check, Eye, Plus, Up, VerifiedBadge } from "./v6/icons";
 import { COMPANIES } from "../src/data/seed";
 import homeShot from "./shots/home-v6.png";
 

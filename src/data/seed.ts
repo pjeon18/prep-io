@@ -179,18 +179,18 @@ export const COMPANIES: Company[] = [
 ];
 
 export const HOSTS: Host[] = [
-  { id: "priya", name: "Priya Raman", title: "University Recruiting Lead", companyId: "stripe", kind: "recruiter", verified: true, via: "Work email", since: "2019", bio: "Runs new-grad and intern hiring for Stripe engineering. Reads roughly 4,000 resumes a season." },
+  { id: "priya", name: "Hannah Novak", title: "University Recruiting Lead", companyId: "stripe", kind: "recruiter", verified: true, via: "Work email", since: "2019", bio: "Runs new-grad and intern hiring for Stripe engineering. Reads roughly 4,000 resumes a season." },
   { id: "oliver", name: "Oliver Grant", title: "Software Engineer, Payments", companyId: "stripe", kind: "employee", verified: true, via: "Work email", since: "2023", bio: "Joined from the 2023 new-grad class. Works on card authorization." },
   { id: "marcus", name: "Marcus Oyelaran", title: "Trader", companyId: "janestreet", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Physics undergrad, interned on the desk in 2022, returned full-time." },
-  { id: "lena", name: "Lena Park", title: "Senior Product Designer", companyId: "figma", kind: "employee", verified: true, via: "Work email", since: "2020", bio: "Designs FigJam. Sits on the design hiring committee." },
+  { id: "lena", name: "Leo Marchetti", title: "Senior Product Designer", companyId: "figma", kind: "employee", verified: true, via: "Work email", since: "2020", bio: "Designs FigJam. Sits on the design hiring committee." },
   { id: "jordan", name: "Jordan Hale", title: "Design Recruiter", companyId: "figma", kind: "recruiter", verified: true, via: "Work email", since: "2021", bio: "Recruits product designers and design interns." },
-  { id: "daniel", name: "Daniel Cho", title: "Recruiting Manager", companyId: "mckinsey", kind: "recruiter", verified: true, via: "Work email", since: "2017", bio: "Leads undergraduate recruiting for the Northeast offices." },
+  { id: "daniel", name: "Daniel Price", title: "Recruiting Manager", companyId: "mckinsey", kind: "recruiter", verified: true, via: "Work email", since: "2017", bio: "Leads undergraduate recruiting for the Northeast offices." },
   { id: "ife", name: "Ife Adeyemi", title: "Associate", companyId: "mckinsey", kind: "employee", verified: true, via: "Work email", since: "2024", bio: "Chemistry PhD, joined through the advanced-degree track." },
-  { id: "aisha", name: "Aisha Bello", title: "Product Manager, Bill Pay", companyId: "ramp", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Moved from customer support to product in eighteen months." },
-  { id: "kevin", name: "Kevin Tran", title: "Technical Recruiter", companyId: "ramp", kind: "recruiter", verified: true, via: "Work email", since: "2023", bio: "Recruits engineers and APMs. Formerly at a staffing agency." },
+  { id: "aisha", name: "Elena Ruiz", title: "Product Manager, Bill Pay", companyId: "ramp", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Moved from customer support to product in eighteen months." },
+  { id: "kevin", name: "Kabir Shah", title: "Technical Recruiter", companyId: "ramp", kind: "recruiter", verified: true, via: "Work email", since: "2023", bio: "Recruits engineers and APMs. Formerly at a staffing agency." },
   { id: "rebecca", name: "Rebecca Stein", title: "Campus Recruiting Lead", companyId: "goldman", kind: "recruiter", verified: true, via: "Work email", since: "2016", bio: "Runs the IBD summer analyst program on the East Coast." },
-  { id: "sam", name: "Sam Whitfield", title: "Investment Banking Analyst", companyId: "goldman", kind: "employee", verified: true, via: "Offer letter", since: "2025", bio: "First-year analyst in TMT. Summer analyst in 2024." },
-  { id: "tomas", name: "Tomás Ferreira", title: "Data Scientist", companyId: "notion", kind: "employee", verified: true, via: "Work email", since: "2021", bio: "Owns activation metrics. Previously an economist." },
+  { id: "sam", name: "Sam Haddad", title: "Investment Banking Analyst", companyId: "goldman", kind: "employee", verified: true, via: "Offer letter", since: "2025", bio: "First-year analyst in TMT. Summer analyst in 2024." },
+  { id: "tomas", name: "Theo Mensah", title: "Data Scientist", companyId: "notion", kind: "employee", verified: true, via: "Work email", since: "2021", bio: "Owns activation metrics. Previously an economist." },
   { id: "rui", name: "Rui Tanaka", title: "Former Data Intern", companyId: "notion", kind: "employee", verified: false, since: "2025", bio: "Interned on the growth data team in summer 2025. Verification pending." },
   { id: "nina", name: "Nina Alvarez", title: "Software Engineer", companyId: "airbnb", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Bootcamp graduate, came in through the Connect apprenticeship." },
 ];

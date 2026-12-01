@@ -4,3 +4,5 @@ dist
 .env.local
 *.local
 .DS_Store
+docs/revamp/refs/
+docs/revamp/before/*-full.png

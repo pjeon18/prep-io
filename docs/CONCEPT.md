@@ -347,6 +347,51 @@ transitions, responsiveness, inertia, minimal balance. V6 keeps V5's product
   question typed, upvoted to the top, pinned while answered, and the company
   grid with one Follow.
 
+### D22 — V7: a phone app to the Pick Up standard, with real people (2026-11-30)
+
+Paul: Prep.io looked old and AI-made next to Pick Up and Harvard Pathways;
+take inspiration from Mobbin. He approved the revamp plan
+(`docs/revamp/PLAN.md`, board `docs/revamp/plan.html`) with its recommended
+calls: a phone app, real people on video, forest green kept, and D20's product
+scope kept (questions with upvotes, nothing for sale).
+
+- **Form:** a 390×844 phone app in a device on a grey stage, with a demo panel
+  beside it (Watch / Try, a jump list, room controls). At phone width the app
+  fills the screen and the panel is hidden. Navigation is an in-app stack over
+  three tabs (Live, Schedule, Companies) plus a round Go live button, like
+  Pick Up's tab bar and + button. React Router is gone.
+- **People:** the illustrated busts (D20) are replaced by stock footage from
+  Mixkit (`public/hosts/`, credits in `CREDITS.md`). The seven live hosts are
+  muted portrait loops; everyone else is a still and a face crop. Seven hosts
+  were renamed to fit the footage (Hannah Novak, Leo Marchetti, Daniel Price,
+  Elena Ruiz, Theo Mensah, Kabir Shah, Sam Haddad); ids are unchanged. Viewers
+  are initials on grey.
+- **Look:** canvas `#f6f6f7`, white cards (radius 20–24, Pick Up's shadow),
+  ink `#111112`. Forest green `#0f5c3b` stays the one accent, with a "forest
+  flare" gradient on the welcome screen and the Go live button. Red only for
+  LIVE. Cream is gone (Paul rejected it 2026-10-05). Figtree stays so Prep.io
+  doesn't read as a Pick Up clone.
+- **Mobbin references** (mechanism, not palette): Substack Live and Whatnot
+  for the room (video fills the screen, host and Follow on top, chat drifting
+  up over the bottom); Particle News for the questions sheet; Fanatics Live
+  for the home hero; Partiful and X Spaces for the upcoming page; Twitch and
+  TradingView for host pages; Yubo for Go live (the camera is the screen);
+  Azar for the end summary; Glassdoor and Coursera for onboarding.
+- **New screens:** welcome and a three-step onboarding (fields, companies,
+  notifications), host profile, You (following, reminders, saved jobs),
+  search as a sheet, a live-ended summary.
+- **Room:** questions moved to a sheet (Top / New, upvote chips, your question
+  marked); the question being answered pins above the captions with a
+  speaking indicator; pinned roles open from a pill under the LIVE badge.
+- **Tour:** `src/tour/` drives the real app with a visible finger: onboarding,
+  join a room, ask, upvote, the host answers, follow, set a reminder, go live,
+  answer the top question, end, summary (17 steps, about 100 s). Start it from
+  the panel's Watch, or with `?tour` (captions show over the app at phone
+  width). Try mode plays nothing.
+- **Persist key** is now `prep-io-v7` and adds `onboarded` and `fields`.
+- **Not done:** the launch film (`launch/`) is still V6 and now imports its
+  old dependencies from `launch/v6/`; a V7 film should reuse the tour.
+
 ## 6. Open questions
 
 Tracked in PRD §14; raise new ones here first, promote when decided.

@@ -143,6 +143,8 @@ export function startRoom(sessionId: string) {
   });
 }
 
+export const runningRoom = () => running;
+
 export function stopRoom() {
   running = null;
   clearTimeout(speakTimer);

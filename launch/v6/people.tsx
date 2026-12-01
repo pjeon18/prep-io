@@ -1,4 +1,4 @@
-import type { Company } from "../data/seed";
+import type { Company } from "../../src/data/seed";
 
 /* ------------------------------------------------------------------ */
 /* Illustrated people. Flat, friendly, featureless busts (the way      */

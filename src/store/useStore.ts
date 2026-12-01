@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { SESSIONS, type Kind } from "../data/seed";
+import { SESSIONS, type Field, type Kind } from "../data/seed";
 
 /* One store. Every live number is written here by lib/sim.ts; no
    component invents a viewer count. Only preferences persist, so a
@@ -57,6 +57,8 @@ interface State {
   studio: Studio | null;
 
   name: string;
+  onboarded: boolean;
+  fields: Field[];
   reminders: string[];
   savedRoles: string[];
   following: string[];
@@ -67,6 +69,8 @@ interface State {
   ask: (text: string) => void;
   upvote: (qid: number) => void;
 
+  finishOnboarding: () => void;
+  toggleField: (f: Field) => void;
   toggleReminder: (id: string) => void;
   toggleSavedRole: (id: string) => void;
   toggleFollow: (id: string) => void;
@@ -79,6 +83,8 @@ interface State {
 
   reset: () => void;
 }
+
+export const KEY = "prep-io-v7";
 
 let seq = 1;
 export const nextId = () => seq++;
@@ -109,9 +115,11 @@ export const useStore = create<State>()(
       studio: null,
 
       name: "Alex",
+      onboarded: false,
+      fields: [],
       reminders: ["figma-recruit"],
       savedRoles: [],
-      following: ["stripe", "figma"],
+      following: [],
 
       joinRoom: (id) => {
         if (get().room?.sessionId === id) return;
@@ -144,6 +152,8 @@ export const useStore = create<State>()(
         });
       },
 
+      finishOnboarding: () => set({ onboarded: true }),
+      toggleField: (f) => set({ fields: get().fields.includes(f) ? get().fields.filter((x) => x !== f) : [...get().fields, f] }),
       toggleReminder: (id) => set({ reminders: toggle(get().reminders, id) }),
       toggleSavedRole: (id) => set({ savedRoles: toggle(get().savedRoles, id) }),
       toggleFollow: (id) => set({ following: toggle(get().following, id) }),
@@ -166,13 +176,13 @@ export const useStore = create<State>()(
       closeStudio: () => set({ studio: null }),
 
       reset: () => {
-        localStorage.removeItem("prep-io-v5");
+        localStorage.removeItem(KEY);
         location.reload();
       },
     }),
     {
-      name: "prep-io-v5",
-      partialize: (s) => ({ name: s.name, reminders: s.reminders, savedRoles: s.savedRoles, following: s.following }),
+      name: KEY,
+      partialize: (s) => ({ name: s.name, onboarded: s.onboarded, fields: s.fields, reminders: s.reminders, savedRoles: s.savedRoles, following: s.following }),
     },
   ),
 );

@@ -1,0 +1,276 @@
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type HTMLMotionProps } from "framer-motion";
+import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
+import { asset } from "../lib/assets";
+import { useStore } from "../store/useStore";
+import { useNav } from "../store/nav";
+import { findHost, type Company, type Host } from "../data/seed";
+import { Bell, BellFill, Check, ChevronLeft, Eye, Plus, VerifiedBadge } from "../components/icons";
+
+/* ------------------------------------------------------------------ */
+/* Motion: Pick Up's grammar. Press .96 then pop back; arrivals rise.   */
+/* ------------------------------------------------------------------ */
+
+export const spring = {
+  press: { type: "spring", stiffness: 700, damping: 30 },
+  nav: { type: "spring", stiffness: 360, damping: 40 },
+  sheet: { type: "spring", stiffness: 300, damping: 34 },
+  grow: { type: "spring", stiffness: 230, damping: 30 },
+  roll: { type: "spring", stiffness: 520, damping: 40 },
+} as const;
+export const pop = [0.34, 1.45, 0.55, 1] as const;
+export const out = [0.22, 1, 0.36, 1] as const;
+
+export const arrive = (i = 0) => ({
+  initial: { opacity: 0, y: 12, scale: 0.97 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  transition: { duration: 0.48, ease: pop, delay: i * 0.045 },
+});
+
+type PressProps = HTMLMotionProps<"button"> & { tour?: string };
+/** Every tappable. The one home for tap physics. */
+export const Press = forwardRef<HTMLButtonElement, PressProps>(function Press({ tour, ...p }, ref) {
+  return <motion.button ref={ref} data-tour={tour} whileTap={{ scale: 0.96 }} transition={spring.press} {...p} />;
+});
+
+type CardProps = HTMLMotionProps<"div"> & { tour?: string; onClick?: () => void };
+/** A tappable card that can hold its own buttons (a button can't contain buttons). */
+export function PressCard({ tour, onClick, ...p }: CardProps) {
+  return (
+    <motion.div
+      role="button"
+      tabIndex={0}
+      data-tour={tour}
+      whileTap={{ scale: 0.97 }}
+      transition={spring.press}
+      onClick={onClick}
+      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onClick?.()}
+      style={{ cursor: "pointer", ...(p.style as object) }}
+      {...p}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* People and companies                                                 */
+/* ------------------------------------------------------------------ */
+
+const HAS_VIDEO = new Set(["priya", "marcus", "lena", "daniel", "aisha", "rebecca", "tomas"]);
+export const poster = (hostId: string) => asset(`hosts/${hostId}.jpg`);
+export const clip = (hostId: string) => (HAS_VIDEO.has(hostId) ? asset(`hosts/${hostId}.mp4`) : null);
+
+export function Face({ id, size = 40, ring }: { id: string; size?: number; ring?: boolean }) {
+  return (
+    <img
+      className="face"
+      src={asset(`hosts/${id}-face.jpg`)}
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size, boxShadow: ring ? "0 0 0 2px #fff" : undefined }}
+    />
+  );
+}
+
+/** A viewer: initials on grey, like a real app before anyone sets a photo. */
+export function Initial({ name, size = 32, me }: { name: string; size?: number; me?: boolean }) {
+  return (
+    <span className="ini" style={{ width: size, height: size, fontSize: size * 0.42, background: me ? "var(--g)" : undefined, color: me ? "#fff" : undefined }}>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+export function Logo({ c, size = 44 }: { c: Company; size?: number }) {
+  return (
+    <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.28, background: c.tone, fontSize: size * 0.46 }}>
+      {c.name.charAt(0)}
+    </span>
+  );
+}
+
+export function Name({ host, size = 16, className = "" }: { host: Host; size?: number; className?: string }) {
+  return (
+    <span className={`inline-flex min-w-0 items-center gap-1 ${className}`}>
+      <span className="clamp1">{host.name}</span>
+      {host.verified && <VerifiedBadge size={size} />}
+    </span>
+  );
+}
+
+/** The host's picture: their live camera when there is one, otherwise a still. */
+export function HostMedia({ hostId, playing = true, className = "media", still }: { hostId: string; playing?: boolean; className?: string; still?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const src = still ? null : clip(hostId);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (playing) v.play().catch(() => {});
+    else v.pause();
+  }, [playing, src]);
+  if (!src) return <img className={className} src={poster(hostId)} alt="" draggable={false} />;
+  return <video ref={ref} className={className} src={src} poster={poster(hostId)} muted loop playsInline autoPlay={playing} preload="metadata" />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Live                                                                 */
+/* ------------------------------------------------------------------ */
+
+export function Live() {
+  return (
+    <span className="live">
+      <span className="dot" /> LIVE
+    </span>
+  );
+}
+
+export function Watching({ id, value }: { id?: string; value?: number }) {
+  const v = useStore((s) => (id ? s.viewers[id] : 0)) ?? 0;
+  return (
+    <span className="count">
+      <Eye size={14} /> <Roll value={value ?? v} />
+    </span>
+  );
+}
+
+/** Digits that roll to their new value instead of jumping. */
+export function Roll({ value, className = "" }: { value: number; className?: string }) {
+  const mv = useMotionValue(value);
+  const shown = useTransform(mv, (v) => Math.round(v).toLocaleString());
+  useEffect(() => {
+    const c = animate(mv, value, spring.roll);
+    return c.stop;
+  }, [value, mv]);
+  return <motion.span className={`tnum ${className}`}>{shown}</motion.span>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Actions                                                              */
+/* ------------------------------------------------------------------ */
+
+function Flip({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }) {
+  return (
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.span key={on ? "on" : "off"} className="inline-flex items-center gap-1.5" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={spring.press}>
+        {on ? b : a}
+      </motion.span>
+    </AnimatePresence>
+  );
+}
+
+export function FollowPill({ id, glass, tour, wide }: { id: string; glass?: boolean; tour?: string; wide?: boolean }) {
+  const on = useStore((x) => x.following.includes(id));
+  const toggle = useStore((x) => x.toggleFollow);
+  const cls = on ? (glass ? "pill glass" : "pill on") : glass ? "pill w" : "pill g";
+  return (
+    <Press tour={tour} className={`${cls} overflow-hidden`} style={wide ? { width: "100%", height: 50, fontSize: 16 } : { minWidth: 104 }} onClick={(e) => (e.stopPropagation(), toggle(id))}>
+      <Flip on={on} a={<><Plus size={16} /> Follow</>} b={<><Check size={16} /> Following</>} />
+    </Press>
+  );
+}
+
+export function RemindButton({ id, tour }: { id: string; tour?: string }) {
+  const on = useStore((x) => x.reminders.includes(id));
+  const toggle = useStore((x) => x.toggleReminder);
+  const say = useNav((x) => x.say);
+  return (
+    <Press tour={tour} className={`btn ${on ? "line" : ""} overflow-hidden`} onClick={() => (toggle(id), !on && say("We'll notify you when the room opens."))}>
+      <Flip on={on} a={<><Bell size={20} /> Remind me</>} b={<><BellFill size={20} /> Reminder set</>} />
+    </Press>
+  );
+}
+
+export function BellToggle({ id, tour }: { id: string; tour?: string }) {
+  const on = useStore((x) => x.reminders.includes(id));
+  const toggle = useStore((x) => x.toggleReminder);
+  return (
+    <Press tour={tour} aria-label={on ? "Reminder set" : "Remind me"} className="iconbtn flat" style={on ? { background: "var(--g-tint)", color: "var(--g)" } : undefined} onClick={(e) => (e.stopPropagation(), toggle(id))}>
+      {on ? <BellFill size={20} /> : <Bell size={20} />}
+    </Press>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Chrome                                                               */
+/* ------------------------------------------------------------------ */
+
+export function StatusBar({ light, abs = true }: { light?: boolean; abs?: boolean }) {
+  const [t, setT] = useState(() => clockNow());
+  useEffect(() => {
+    const i = setInterval(() => setT(clockNow()), 10000);
+    return () => clearInterval(i);
+  }, []);
+  return (
+    <div className={`sb ${abs ? "abs" : ""}`} style={{ color: light ? "#fff" : "var(--ink)" }}>
+      <span className="tnum">{t}</span>
+      <i />
+    </div>
+  );
+}
+const clockNow = () => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/ [AP]M/, "");
+
+export function Back({ glass, onClick }: { glass?: boolean; onClick?: () => void }) {
+  const pop = useNav((s) => s.pop);
+  return (
+    <Press tour="back" aria-label="Back" className={`iconbtn ${glass ? "glass" : ""}`} onClick={onClick ?? pop}>
+      <ChevronLeft size={22} />
+    </Press>
+  );
+}
+
+/** A bottom sheet with a grabber. Drag it down to close. */
+export function Sheet({ open, onClose, children, height = "78%", tour }: { open: boolean; onClose: () => void; children: ReactNode; height?: string; tour?: string }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div
+            className="sheet"
+            data-tour={tour}
+            style={{ height }}
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={spring.sheet}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}
+          >
+            <div className="grab" />
+            {children}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Chips with one sliding selection. */
+export function Chips<T extends string>({ id, value, options, onChange }: { id: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="hscroll">
+      {options.map((o) => (
+        <Press key={o.id} tour={`chip-${o.id}`} className={`chip ${value === o.id ? "sel" : ""}`} onClick={() => onChange(o.id)}>
+          {value === o.id && <motion.i layoutId={`chips-${id}`} className="chip-bg" transition={spring.nav} />}
+          <span>{o.label}</span>
+        </Press>
+      ))}
+    </div>
+  );
+}
+
+export function Toast() {
+  const toast = useNav((s) => s.toast);
+  return (
+    <AnimatePresence>
+      {toast && (
+        <motion.div key={toast.key} className="toast" initial={{ opacity: 0, y: -16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.42, ease: pop }}>
+          <Check size={18} /> {toast.text}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export const hostOf = (hostId: string) => findHost(hostId);
