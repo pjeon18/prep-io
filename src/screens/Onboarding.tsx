@@ -32,16 +32,27 @@ export function Welcome() {
         <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: pop }}><AppIcon /></motion.div>
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.6, ease: pop }} className="mt-6 text-[54px] font-[750] tracking-[-0.045em] text-white">Prep.io</motion.p>
         <div className="relative mt-10 h-[150px] w-[320px]">
-          {live.map((s, i) => {
+          {/* a notification with two more stacked behind it, like the lock screen */}
+          {[2, 1].map((i) => (
+            <motion.div
+              key={i}
+              className="absolute inset-x-0"
+              style={{ top: 64 + i * 10, height: 20, marginInline: i * 14, borderRadius: "0 0 18px 18px", background: `rgba(255,255,255,${0.16 - i * 0.04})` }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9 + (2 - i) * 0.1, duration: 0.5, ease: pop }}
+            />
+          ))}
+          {live.slice(0, 1).map((s) => {
             const h = findHost(s.hostId);
             return (
               <motion.div
                 key={s.id}
-                className="absolute inset-x-0 row"
-                style={{ top: i * 12, zIndex: 3 - i, padding: "12px 14px", borderRadius: 22, gap: 12, background: i ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.2)", backdropFilter: "blur(18px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.18)", scale: 1 - i * 0.05, opacity: 1 - i * 0.3, transformOrigin: "50% 0%" }}
+                className="absolute inset-x-0 top-0 row"
+                style={{ padding: "12px 14px", borderRadius: 22, gap: 12, background: "rgba(255,255,255,.2)", backdropFilter: "blur(18px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.18)" }}
                 initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1 - i * 0.35, y: 0 }}
-                transition={{ delay: 0.6 + (2 - i) * 0.12, duration: 0.6, ease: pop }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6, duration: 0.6, ease: pop }}
               >
                 <Face id={h.id} size={40} />
                 <div className="min-w-0 text-white">

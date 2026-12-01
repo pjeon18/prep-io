@@ -31,9 +31,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --page: #0b0b0c; --page-ink: #f4f4f5; --page-ink-2: #a1a1aa; }
-}
 
 html, body, #root { height: 100%; }
 body {
