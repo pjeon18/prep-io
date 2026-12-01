@@ -1,10 +1,11 @@
-# CLAUDE.md — Prep.io
+# CLAUDE.md — Prep
 
 > **This document is a guide, not a lock.** When a decision here is superseded,
 > edit this file as part of the change and say what changed. The product
 > principles are the exception: raise a change rather than making it alone.
 
-Prep.io is a **high-fidelity front-end prototype** of a live video platform
+Prep (formerly Prep.io; the repo, folder and URL keep `prep-io`) is a
+**high-fidelity front-end prototype** of a live video platform
 where **recruiters and employees host live sessions** and **people applying to
 jobs** watch, chat, and ask questions. Everything is mocked. The current version
 is V7 (CONCEPT D22, 2026-11-30): V5's product (D20) rebuilt as a phone app to
@@ -24,7 +25,7 @@ the Pick Up standard, with real people on video and a self-playing tour.
 
 ## Docs
 
-`docs/CONCEPT.md` is the decision log (D1–D22). D19, the dark "On Air" version,
+`docs/CONCEPT.md` is the decision log (D1–D23). D19, the dark "On Air" version,
 was rejected; D20 set the product and D22 the current look. The V7 audit,
 Mobbin references and before/after shots are in `docs/revamp/`. `docs/PREP_PRD.md` predates both, so D20 wins on
 scope and look.
@@ -44,7 +45,8 @@ scope and look.
 React 18 + TS + Vite + Tailwind (utilities only) + Zustand + Framer Motion.
 Font: Figtree. No router: the app is a phone.
 
-- `App.tsx`: the grey stage, the device, the three tabs (Live, Schedule,
+- `App.tsx`: the grey stage, the device (an iPhone 16 Pro frame: metal band,
+  side buttons, bezel, Dynamic Island, home indicator; CONCEPT D23), the three tabs (Live, Schedule,
   Companies) side by side with a floating pill tab bar and a round Go live
   button, and pushed screens as layers. A card can pass its rect so the next
   screen grows out of it (clip-path inset); everything else slides in.
@@ -67,6 +69,7 @@ Font: Figtree. No router: the app is a phone.
 - `tour/`: `tour.ts` (the Watch script: a finger taps real elements found by
   `data-tour`, types into real fields; `stage()` puts the app in a known
   state), `Finger.tsx`, `DemoPanel.tsx` (Watch / Try / jump list).
+- `ui/AppIcon.tsx`: the coffee-mug app icon (also `public/favicon.svg`).
 - `public/hosts/`: the host footage. See `CREDITS.md` there.
 
 Tokens live in `styles/app.css`: canvas `#f6f6f7`, card `#fff`, ink

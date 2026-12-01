@@ -200,9 +200,17 @@ export function StatusBar({ light, abs = true }: { light?: boolean; abs?: boolea
     return () => clearInterval(i);
   }, []);
   return (
-    <div className={`sb ${abs ? "abs" : ""}`} style={{ color: light ? "#fff" : "var(--ink)" }}>
-      <span className="tnum">{t}</span>
-      <i />
+    <div className={`sb ${abs ? "abs" : ""}`} style={{ color: light ? "#fff" : "#000" }}>
+      <span className="t tnum">{t}</span>
+      <span />
+      <span className="ic">
+        {/* cellular */}
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3.2" height="4" rx="1" /><rect x="4.8" y="5.5" width="3.2" height="6.5" rx="1" /><rect x="9.6" y="3" width="3.2" height="9" rx="1" /><rect x="14.4" y="0" width="3.2" height="12" rx="1" /></svg>
+        {/* wifi */}
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2A10.2 10.2 0 0 0 8 .8C5.3.8 2.8 1.8.9 3.6L2 4.8a8.6 8.6 0 0 1 6-2.4Z" /><path d="M8 5.6c1.4 0 2.7.5 3.7 1.4l1.1-1.2A7.1 7.1 0 0 0 8 4c-1.8 0-3.5.7-4.8 1.8l1.1 1.2c1-.9 2.3-1.4 3.7-1.4Z" /><path d="M8 8.8c.6 0 1.1.2 1.5.6L8 11.1 6.5 9.4c.4-.4.9-.6 1.5-.6Z" /></svg>
+        {/* battery */}
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" strokeOpacity=".4" /><rect x="2.2" y="2.2" width="17.4" height="8.6" rx="2.1" fill="currentColor" /><path d="M25 4.4v4.2a2.1 2.1 0 0 0 0-4.2Z" fill="currentColor" fillOpacity=".45" /></svg>
+      </span>
     </div>
   );
 }

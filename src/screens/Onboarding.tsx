@@ -3,17 +3,9 @@ import type { ReactNode } from "react";
 import { COMPANIES, FIELDS, SESSIONS, findHost, type Field } from "../data/seed";
 import { useStore } from "../store/useStore";
 import { useNav } from "../store/nav";
+import { AppIcon } from "../ui/AppIcon";
 import { Face, FollowPill, Logo, Press, StatusBar, arrive, pop, spring } from "../ui/kit";
 import { Briefcase, Chart, Check, ChevronLeft, Code, Coins, Compass, Pen } from "../components/icons";
-
-export function AppIcon({ size = 96 }: { size?: number }) {
-  return (
-    <span className="relative grid place-items-center" style={{ width: size, height: size, borderRadius: size * 0.28, background: "linear-gradient(180deg,#ffffff,#e9f4ee)", boxShadow: "0 18px 36px -16px rgba(0,0,0,.45), inset 0 -2px 0 rgba(15,92,59,.08)" }}>
-      <span style={{ fontSize: size * 0.62, fontWeight: 800, color: "var(--g)", letterSpacing: "-0.04em", lineHeight: 1, marginTop: -size * 0.06, marginLeft: -size * 0.08 }}>p</span>
-      <span className="absolute rounded-full" style={{ width: size * 0.14, height: size * 0.14, background: "#53c58a", right: size * 0.24, bottom: size * 0.24 }} />
-    </span>
-  );
-}
 
 const finish = () => {
   useStore.getState().finishOnboarding();
@@ -29,8 +21,8 @@ export function Welcome() {
     <div className="absolute inset-0 flex flex-col">
       <StatusBar light />
       <div className="flex grow flex-col items-center justify-center" style={{ paddingTop: 40 }}>
-        <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: pop }}><AppIcon /></motion.div>
-        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.6, ease: pop }} className="mt-6 text-[54px] font-[750] tracking-[-0.045em] text-white">Prep.io</motion.p>
+        <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: pop }}><div style={{ filter: "drop-shadow(0 18px 24px rgba(3,40,24,.45))" }}><AppIcon size={104} /></div></motion.div>
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.6, ease: pop }} className="mt-6 text-[54px] font-[750] tracking-[-0.045em] text-white">Prep</motion.p>
         <div className="relative mt-10 h-[150px] w-[320px]">
           {/* a notification with two more stacked behind it, like the lock screen */}
           {[2, 1].map((i) => (

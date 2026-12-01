@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useStore } from "../store/useStore";
 import type { Route, Tab } from "../store/nav";
 import { debugAnswerMine, debugSurge } from "../lib/sim";
-import { AppIcon } from "../screens/Onboarding";
+import { AppIcon } from "../ui/AppIcon";
 import { spring } from "../ui/kit";
 import { ChevronRight } from "../components/icons";
 import { stage, stop, useTour, watch } from "./tour";
@@ -32,7 +32,7 @@ export function DemoPanel() {
   }, []);
   return (
     <aside className="panel">
-      <h1><AppIcon size={34} /> Prep.io prototype</h1>
+      <h1><AppIcon size={36} /> Prep prototype</h1>
       <p>Live rooms with recruiters and people in the job. Viewer counts, chat, questions and votes are simulated. Hosts are stock footage with made-up names.</p>
       <div className="seg">
         {(["watch", "try"] as const).map((m) => (

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useStore } from "./store/useStore";
 import { useNav, type Entry, type Route, type Tab } from "./store/nav";
 import { startFloor } from "./lib/sim";
@@ -27,15 +27,46 @@ export default function App() {
   }, []);
   return (
     <div className="stage">
-      <div className="device">
-        <div className="island" />
-        <div className="screen">
-          <Phone />
-        </div>
-      </div>
+      <Device>
+        <Phone />
+      </Device>
       <DemoPanel />
     </div>
   );
+}
+
+/** An iPhone: metal band, side buttons, bezel, island, home indicator. Scales down to fit short windows. */
+function Device({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const fit = () => ref.current?.style.setProperty("--s", String(Math.min(1, (window.innerHeight - 32) / 872)));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return (
+    <div ref={ref} className="device">
+      <i className="hw l" style={{ top: 128, height: 34 }} />
+      <i className="hw l" style={{ top: 190, height: 62 }} />
+      <i className="hw l" style={{ top: 266, height: 62 }} />
+      <i className="hw r" style={{ top: 214, height: 100 }} />
+      <div className="bezel">
+        <div className="screen">
+          <div className="island" />
+          {children}
+          <HomeBar />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Dark on light screens, light on the camera and the welcome screen. */
+function HomeBar() {
+  const top = useNav((s) => s.stack[s.stack.length - 1]?.route);
+  const ended = useStore((s) => s.studio?.phase === "ended");
+  const light = top && (top.name === "room" || top.name === "welcome" || (top.name === "golive" && !ended));
+  return <div className="homebar" style={{ background: light ? "rgba(255,255,255,.92)" : "rgba(17,17,18,.88)" }} />;
 }
 
 function Phone() {

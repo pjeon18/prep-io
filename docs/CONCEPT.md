@@ -392,6 +392,30 @@ scope kept (questions with upvotes, nothing for sale).
 - **Not done:** the launch film (`launch/`) is still V6 and now imports its
   old dependencies from `launch/v6/`; a V7 film should reuse the tour.
 
+### D23 — The name is Prep; a coffee-mug icon; a real iPhone frame (2026-12-01)
+
+Paul: drop the ".io" and call it Prep; make the logo a minimalist coffee mug,
+styled like Pick Up's icon with a soft drop shadow; and replace the phone
+outline, which looked fake (especially the Dynamic Island).
+
+- **Name:** the product is "Prep" everywhere in the app, the page title, the
+  favicon and the docs. The repo, folder and URL stay `prep-io`.
+- **Icon** (`src/ui/AppIcon.tsx`, `public/favicon.svg`): built the same way as
+  Pick Up's. A forest gradient tile (`#5cc08c` to `#1b7d4f` to `#0b5133`), a
+  mint glow along the bottom, a top-left gloss and a feathered white rim. On
+  it, a white mug with a soft dark-green drop shadow: a cup, a small
+  half-ellipse handle centred on the cup (its ends sit inside the cup, so there
+  is no gap), two short, thick, strongly curved curls of steam, and a smile cut
+  into the cup that shows the tile through it, so the steam and the smile read
+  as a face. Paul tuned it over four rounds (centring, handle, steam length and
+  curve); the glyph sits slightly below centre. On the welcome screen the tile
+  also casts a shadow. The old "p." mark is gone.
+- **Frame:** an iPhone 16 Pro in black titanium: a 4px metal band with light
+  on its edges, a 10px bezel, four side buttons, a 124×36 Dynamic Island with
+  a camera lens, a real iOS status bar (time, signal, Wi-Fi, battery) laid out
+  around the island, and a home indicator that turns light over video. The
+  device scales down to fit short windows. At phone width all of it is hidden.
+
 ## 6. Open questions
 
 Tracked in PRD §14; raise new ones here first, promote when decided.

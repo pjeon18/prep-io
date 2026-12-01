@@ -1,4 +1,4 @@
-# Prep.io
+# Prep
 
 Live sessions with recruiters and employees. Join a room, ask the host a
 question, upvote the ones you want answered, follow companies, set reminders,
@@ -9,7 +9,7 @@ audience is simulated, and hosts are stock footage with made-up names
 (credits in [`public/hosts/CREDITS.md`](public/hosts/CREDITS.md)).
 
 **Docs:** [`docs/CONCEPT.md`](docs/CONCEPT.md) (decision log; the current
-version is D22) · [`VALIDATION.md`](VALIDATION.md) ·
+version is D23) · [`VALIDATION.md`](VALIDATION.md) ·
 [`docs/revamp/`](docs/revamp/) (the V7 audit, references and before/after)
 
 ## Run
