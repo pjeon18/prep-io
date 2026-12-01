@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "./store/useStore";
 import { useNav, type Entry, type Route, type Tab } from "./store/nav";
 import { startFloor } from "./lib/sim";
-import { Press, StatusBar, Toast, spring } from "./ui/kit";
+import { Press, Sheet, StatusBar, Toast, spring } from "./ui/kit";
 import { Broadcast, Building, Calendar, Home as HomeIcon, HomeFill } from "./components/icons";
 import { DemoPanel } from "./tour/DemoPanel";
 import { Finger } from "./tour/Finger";
@@ -16,6 +16,7 @@ import HostPage from "./screens/Host";
 import GoLive from "./screens/GoLive";
 import { Welcome, Onboard } from "./screens/Onboarding";
 import You from "./screens/You";
+import Channel from "./screens/Channel";
 import Search from "./screens/Search";
 
 export default function App() {
@@ -97,6 +98,7 @@ function Tabs({ dimmed }: { dimmed: boolean }) {
   const tab = useNav((s) => s.tab);
   const setTab = useNav((s) => s.setTab);
   const push = useNav((s) => s.push);
+  const [gate, setGate] = useState(false);
   const idx = TABS.findIndex((t) => t.id === tab);
   return (
     <motion.div className="layer" animate={{ x: dimmed ? "-28%" : 0 }} transition={spring.nav}>
@@ -117,11 +119,20 @@ function Tabs({ dimmed }: { dimmed: boolean }) {
             </Press>
           ))}
         </div>
-        <Press tour="fab" aria-label="Go live" className="fab" onClick={() => push({ name: "golive" })}>
+        <Press tour="fab" aria-label="Go live" className="fab" onClick={() => (useStore.getState().pro?.verified ? push({ name: "golive" }) : setGate(true))}>
           <Broadcast size={26} />
         </Press>
       </div>
       <motion.div className="dim" animate={{ opacity: dimmed ? 0.1 : 0 }} transition={spring.nav} />
+      <Sheet open={gate} onClose={() => setGate(false)} height="auto" tour="gate">
+        <div className="px-5 pb-9 pt-3">
+          <span className="grid h-12 w-12 place-items-center rounded-[16px]" style={{ background: "var(--g-tint)", color: "var(--g)" }}><Broadcast size={26} /></span>
+          <h2 className="h2 mt-4">Go live as a professional</h2>
+          <p className="body mt-1.5">Hosts on Prep show where they work. Add your employer and verify your work email, then you can go live.</p>
+          <Press tour="gate-setup" className="btn mt-6" onClick={() => (setGate(false), push({ name: "onboard", step: "profile", gate: true }))}>Set up my professional profile</Press>
+          <Press className="btn quiet mt-1" onClick={() => setGate(false)}>Not now</Press>
+        </div>
+      </Sheet>
     </motion.div>
   );
 }
@@ -150,13 +161,14 @@ function Layer({ entry, covered }: { entry: Entry; covered: boolean }) {
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case "welcome": return <Welcome />;
-    case "onboard": return <Onboard step={route.step} />;
+    case "onboard": return <Onboard step={route.step} gate={route.gate} />;
     case "room": return <Room id={route.id} />;
     case "session": return <SessionPage id={route.id} />;
     case "host": return <HostPage id={route.id} />;
     case "company": return <Company id={route.id} />;
     case "golive": return <GoLive />;
     case "you": return <You />;
+    case "channel": return <Channel />;
     case "search": return <Search />;
   }
 }

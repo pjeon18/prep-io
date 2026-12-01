@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { COMPANIES, FIELDS, SESSIONS, findHost, type Field } from "../data/seed";
 import { useStore } from "../store/useStore";
-import { useNav } from "../store/nav";
+import { useNav, type Step } from "../store/nav";
 import { AppIcon } from "../ui/AppIcon";
 import { Face, FollowPill, Logo, Press, StatusBar, arrive, pop, spring } from "../ui/kit";
-import { Briefcase, Chart, Check, ChevronLeft, Code, Coins, Compass, Pen } from "../components/icons";
+import { Briefcase, Broadcast, Chart, Check, ChevronLeft, Code, Coins, Compass, Pen, Search } from "../components/icons";
 
 const finish = () => {
   useStore.getState().finishOnboarding();
@@ -57,7 +57,7 @@ export function Welcome() {
         </div>
       </div>
       <div className="flex flex-col gap-3 px-5 pb-10">
-        <Press tour="get-started" className="btn white" onClick={() => swap({ name: "onboard", step: 0 })}>Get started</Press>
+        <Press tour="get-started" className="btn white" onClick={() => swap({ name: "onboard", step: "role" })}>Get started</Press>
         <Press tour="have-account" className="btn soft" onClick={finish}>I already have an account</Press>
       </div>
     </div>
@@ -75,25 +75,31 @@ const ICONS: Record<Field, ReactNode> = {
   consulting: <Briefcase size={24} />,
 };
 
-export function Onboard({ step }: { step: 0 | 1 | 2 }) {
+const SEEKER: Step[] = ["role", "fields", "follow", "notify"];
+const PRO: Step[] = ["role", "profile", "verify"];
+
+export function Onboard({ step, gate }: { step: Step; gate?: boolean }) {
   const swap = useNav((x) => x.swap);
-  const back = () => (step === 0 ? swap({ name: "welcome" }) : swap({ name: "onboard", step: (step - 1) as 0 | 1 }));
+  const pop_ = useNav((x) => x.pop);
+  const path = gate ? PRO.slice(1) : step === "profile" || step === "verify" ? PRO : SEEKER;
+  const i = path.indexOf(step);
+  const back = () => (i > 0 ? swap({ name: "onboard", step: path[i - 1], gate }) : gate ? pop_() : swap({ name: "welcome" }));
   return (
     <div className="absolute inset-0 flex flex-col">
       <StatusBar abs={false} />
       <div className="row px-4" style={{ height: 52, gap: 14 }}>
         <Press tour="ob-back" aria-label="Back" className="iconbtn flat" style={{ width: 40, height: 40 }} onClick={back}><ChevronLeft size={22} /></Press>
-        <div className="grid grow grid-cols-3 gap-1.5 pr-2">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[5px] overflow-hidden rounded-full" style={{ background: "var(--fill)" }}>
-              <motion.div className="h-full rounded-full" style={{ background: "var(--g)" }} initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />
+        <div className="grid grow gap-1.5 pr-2" style={{ gridTemplateColumns: `repeat(${path.length}, 1fr)` }}>
+          {path.map((p, k) => (
+            <div key={p} className="h-[5px] overflow-hidden rounded-full" style={{ background: "var(--fill)" }}>
+              <motion.div className="h-full rounded-full" style={{ background: "var(--g)" }} initial={false} animate={{ width: k <= i ? "100%" : "0%" }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />
             </div>
           ))}
         </div>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={step} className="flex grow flex-col" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={spring.nav}>
-          {step === 0 ? <Fields /> : step === 1 ? <Follow /> : <Notify />}
+          {step === "role" ? <RoleStep /> : step === "fields" ? <Fields /> : step === "follow" ? <Follow /> : step === "notify" ? <Notify /> : step === "profile" ? <ProProfile gate={gate} /> : <ProVerify gate={gate} />}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -138,7 +144,7 @@ function Fields() {
       </div>
       <div className="grow" />
       <div className="px-5 pb-10">
-        <Press tour="continue" disabled={!fields.length} className="btn" onClick={() => swap({ name: "onboard", step: 1 })}>Continue</Press>
+        <Press tour="continue" disabled={!fields.length} className="btn" onClick={() => swap({ name: "onboard", step: "follow" })}>Continue</Press>
       </div>
     </>
   );
@@ -160,7 +166,7 @@ function Follow() {
                 <Logo c={c} size={46} />
                 <div className="grow">
                   <p className="h3">{c.name}</p>
-                  <p className="meta">{c.roles.length} open roles</p>
+                  <p className="meta">{c.roles.length} open {c.roles.length === 1 ? "role" : "roles"}</p>
                 </div>
                 <FollowPill id={c.id} tour={`ob-follow-${c.id}`} />
               </motion.div>
@@ -169,7 +175,7 @@ function Follow() {
         </div>
       </div>
       <div className="px-5 pb-10 pt-3" style={{ borderTop: "1px solid var(--line)" }}>
-        <Press tour="continue" className="btn" onClick={() => swap({ name: "onboard", step: 2 })}>{n ? `Continue with ${n}` : "Skip for now"}</Press>
+        <Press tour="continue" className="btn" onClick={() => swap({ name: "onboard", step: "notify" })}>{n ? `Continue with ${n}` : "Skip for now"}</Press>
       </div>
     </>
   );
@@ -199,6 +205,128 @@ function Notify() {
       <div className="flex flex-col gap-2 px-5 pb-10">
         <Press tour="notify-on" className="btn" onClick={() => (finish(), say("Notifications are on"))}>Turn on notifications</Press>
         <Press tour="notify-later" className="btn quiet" onClick={finish}>Not now</Press>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- two doors ---------------- */
+
+function RoleStep() {
+  const swap = useNav((x) => x.swap);
+  const setRole = useStore((x) => x.setRole);
+  const opts = [
+    { id: "seeker" as const, icon: <Search size={26} />, title: "I'm looking for a job", body: "Join live sessions, ask questions, and get feedback on your resume.", next: "fields" as Step },
+    { id: "pro" as const, icon: <Broadcast size={26} />, title: "I'm a professional", body: "Host live sessions for people applying to your field, and grow your following.", next: "profile" as Step },
+  ];
+  return (
+    <>
+      <Head title="How will you use Prep?" sub="You can switch later." />
+      <div className="mt-6 flex flex-col gap-3 px-5">
+        {opts.map((o, i) => (
+          <motion.div key={o.id} {...arrive(i)}>
+            <Press tour={`role-${o.id}`} className="flex w-full items-start gap-4 rounded-[24px] bg-white p-5 text-left" style={{ boxShadow: "0 0 0 1px var(--line), var(--shadow-card)" }} onClick={() => (setRole(o.id), swap({ name: "onboard", step: o.next }))}>
+              <span className="grid h-12 w-12 flex-none place-items-center rounded-[16px]" style={{ background: "var(--g-tint)", color: "var(--g)" }}>{o.icon}</span>
+              <span className="grow">
+                <span className="block text-[19px] font-[650] tracking-[-0.01em]">{o.title}</span>
+                <span className="body mt-1 block">{o.body}</span>
+              </span>
+            </Press>
+          </motion.div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ---------------- professionals: where you work, then prove it ---------------- */
+
+const DOMAINS: Record<string, string> = { stripe: "stripe.com", janestreet: "janestreet.com", figma: "figma.com", mckinsey: "mckinsey.com", ramp: "ramp.com", goldman: "gs.com", notion: "makenotion.com", airbnb: "airbnb.com" };
+
+function ProProfile({ gate }: { gate?: boolean }) {
+  const swap = useNav((x) => x.swap);
+  const pro = useStore((x) => x.pro);
+  const setPro = useStore((x) => x.setPro);
+  const [co, setCo] = useState(pro?.companyId ?? "");
+  const [title, setTitle] = useState(pro?.title ?? "");
+  const list = [...COMPANIES].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <>
+      <Head title="Where do you work?" sub="Hosts show their employer, and we check it with your work email next." />
+      <div className="relative mt-4 grow">
+        <div className="scroll px-5 pb-6">
+          <div className="grid grid-cols-4 gap-3">
+            {list.map((c) => (
+              <Press key={c.id} tour={`pro-co-${c.id}`} className="flex flex-col items-center gap-1.5 rounded-[18px] py-2.5" style={{ boxShadow: co === c.id ? "0 0 0 2px var(--ink)" : undefined, background: co === c.id ? "#fff" : undefined }} onClick={() => setCo(c.id)}>
+                <Logo c={c} size={48} />
+                <span className="w-full truncate px-1 text-center text-[13px] font-semibold">{c.name}</span>
+              </Press>
+            ))}
+          </div>
+          <p className="h3 mt-6">Your title</p>
+          <input data-tour="pro-title" className="field mt-2" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Software Engineer" />
+        </div>
+      </div>
+      <div className="px-5 pb-10 pt-3" style={{ borderTop: "1px solid var(--line)" }}>
+        <Press tour="continue" disabled={!co || !title.trim()} className="btn" onClick={() => (setPro({ companyId: co, title: title.trim(), verified: false }), swap({ name: "onboard", step: "verify", gate }))}>Continue</Press>
+      </div>
+    </>
+  );
+}
+
+const CODE = "482913";
+
+function ProVerify({ gate }: { gate?: boolean }) {
+  const swap = useNav((x) => x.swap);
+  const reset = useNav((x) => x.reset);
+  const say = useNav((x) => x.say);
+  const name = useStore((x) => x.name);
+  const pro = useStore((x) => x.pro);
+  const setPro = useStore((x) => x.setPro);
+  const co = COMPANIES.find((c) => c.id === pro?.companyId) ?? COMPANIES[0];
+  const [email, setEmail] = useState(pro?.email || `${name.toLowerCase()}@${DOMAINS[co.id] ?? "company.com"}`);
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const ok = email.trim().toLowerCase().endsWith("@" + (DOMAINS[co.id] ?? ""));
+  const done = () => {
+    setPro({ email: email.trim(), verified: true });
+    useStore.getState().setRole("pro");
+    if (gate) return swap({ name: "golive" });
+    useStore.getState().finishOnboarding();
+    reset([{ name: "channel" }], "live");
+    say(`Verified at ${co.name}`);
+  };
+  return (
+    <>
+      <Head title="Verify your work email" sub={`We'll send a code to your ${co.name} address. Viewers see a badge once you're verified.`} />
+      <div className="mt-6 px-5">
+        <div className="row" style={{ gap: 12 }}>
+          <Logo c={co} size={44} />
+          <div className="grow"><p className="h3">{pro?.title}</p><p className="meta">{co.name}</p></div>
+        </div>
+        <input data-tour="pro-email" className="field mt-5" type="email" value={email} onChange={(e) => (setEmail(e.target.value), setSent(false))} />
+        {!ok && <p className="mt-2 text-[14px] font-medium" style={{ color: "#b42318" }}>Use your @{DOMAINS[co.id]} address.</p>}
+        <AnimatePresence>
+          {sent && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: pop }}>
+              <p className="body mt-6">Enter the 6-digit code we sent to {email}.</p>
+              <input data-tour="pro-code" className="field mt-2 tnum" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" style={{ fontSize: 26, letterSpacing: "0.4em", fontWeight: 650, height: 60 }} />
+              {code.length < 6 && (
+                <Press tour="pro-autofill" className="mt-3 row rounded-[14px] px-3.5 py-2.5 text-[15px] font-semibold" style={{ background: "var(--fill)", gap: 8 }} onClick={() => setCode(CODE)}>
+                  From Mail <span className="tnum tracking-[0.12em]">{CODE}</span>
+                </Press>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className="grow" />
+      <div className="px-5 pb-10">
+        {!sent ? (
+          <Press tour="send-code" disabled={!ok} className="btn" onClick={() => setSent(true)}>Send code</Press>
+        ) : (
+          <Press tour="verify" disabled={code.length < 6} className="btn" onClick={done}><Check size={20} /> Verify</Press>
+        )}
       </div>
     </>
   );

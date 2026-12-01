@@ -31,7 +31,7 @@ export default function Home() {
         <h1 className="title">Live</h1>
         <div className="row" style={{ gap: 10 }}>
           <Press tour="search" aria-label="Search" className="iconbtn" onClick={() => push({ name: "search" })}><Search size={21} /></Press>
-          <Press tour="you" aria-label="You" onClick={() => push({ name: "you" })}><Initial name={name} size={44} me /></Press>
+          <Press tour="you" aria-label="You" onClick={() => push({ name: useStore.getState().role === "pro" ? "channel" : "you" })}><Face id="me" size={44} /></Press>
         </div>
       </div>
       <div style={{ marginTop: 14 }}>

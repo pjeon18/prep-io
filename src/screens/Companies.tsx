@@ -33,7 +33,7 @@ export function Companies() {
                 <Logo c={c} size={48} />
                 <div className="grow">
                   <p className="h3">{c.name}</p>
-                  {n > 0 ? <p className="row text-[14px] font-semibold" style={{ gap: 6, color: "var(--live)" }}><span className="ldot" /> {n} live now</p> : <p className="meta">{c.roles.length} open roles</p>}
+                  {n > 0 ? <p className="row text-[14px] font-semibold" style={{ gap: 6, color: "var(--live)" }}><span className="ldot" /> {n} live now</p> : <p className="meta">{c.roles.length} open {c.roles.length === 1 ? "role" : "roles"}</p>}
                 </div>
                 <FollowPill id={c.id} tour={`follow-${c.id}`} />
               </PressCard>

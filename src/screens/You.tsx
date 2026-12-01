@@ -3,6 +3,7 @@ import { useStore } from "../store/useStore";
 import { useNav } from "../store/nav";
 import { Back, Face, Initial, Logo, Press, StatusBar } from "../ui/kit";
 import { ChevronRight } from "../components/icons";
+import { ResumeThumb } from "../ui/Resume";
 import { SessionRow } from "./Host";
 
 /** You: what you follow, what you'll be reminded about, and jobs you saved. */
@@ -19,12 +20,14 @@ export default function You() {
       <div className="px-4" style={{ paddingTop: 56 }}><Back /></div>
       <div className="px-5 pt-4">
         <div className="row" style={{ gap: 14 }}>
-          <Initial name={s.name} size={64} me />
+          <Face id="me" size={64} />
           <div>
             <h1 className="title">{s.name}</h1>
             <p className="body">{s.fields.length ? FIELDS.filter((f) => s.fields.includes(f.id)).map((f) => f.label).join(", ") : "No fields picked yet"}</p>
           </div>
         </div>
+
+        <MyProfileRows />
 
         <h2 className="h2 mt-8">Following</h2>
         <div className="cd mt-3" style={{ padding: "4px 14px" }}>
@@ -59,6 +62,26 @@ export default function You() {
         </div>
         <div style={{ height: 48 }} />
       </div>
+    </div>
+  );
+}
+
+/** Your resume (attached when you ask for feedback), and your channel if you host. */
+function MyProfileRows() {
+  const resume = useStore((x) => x.resume);
+  const pro = useStore((x) => x.pro);
+  const push = useNav((x) => x.push);
+  return (
+    <div className="cd mt-6" style={{ padding: "4px 14px" }}>
+      <div className="row py-3">
+        <ResumeThumb size={36} />
+        <div className="grow"><p className="h3">{resume ?? "No resume yet"}</p><p className="meta">Attach it to a question to get feedback live</p></div>
+      </div>
+      {pro?.verified && (
+        <Press className="row w-full py-3 text-left" style={{ borderTop: "1px solid var(--line)" }} onClick={() => push({ name: "channel" })}>
+          <Face id="me" size={36} /><span className="grow"><span className="h3 block">Your channel</span><span className="meta">Followers and the sessions you've hosted</span></span><ChevronRight size={18} className="text-[var(--ink-3)]" />
+        </Press>
+      )}
     </div>
   );
 }

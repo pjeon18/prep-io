@@ -44,5 +44,13 @@ making scroll methods return a promise in headless Chromium; after the fix
 the live site and the full tour run clean under that patch. A startup error
 now shows on screen instead of a blank page.
 
+2026-12-01, two audiences (D24): the 21-step tour runs clean at 1440 and 390
+(about 113 s): job-seeker onboarding, a question with the resume attached and
+reviewed on screen, the Go live gate, professional profile and work-email
+verification, going live with followers counting up, the follower-led summary,
+and the channel. Real company logos render on every company surface; Go live
+shows your own camera, not a host's. Followers, like every live number, come
+from `lib/sim.ts`; a new professional starts at zero.
+
 Not verified: physical devices, Safari and Firefox, and the deployed build
 (not pushed). The launch film is still V6.

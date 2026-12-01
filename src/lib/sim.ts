@@ -1,5 +1,5 @@
 import { useStore, nextId, type Question } from "../store/useStore";
-import { ANSWER_LINES, CHAT_HANDLES, CHAT_LINES, SESSIONS, findSession } from "../data/seed";
+import { ANSWER_LINES, CHAT_HANDLES, CHAT_LINES, RESUME_LINES, SESSIONS, findSession } from "../data/seed";
 
 /* The crowd simulation. Viewer counts, chat, questions, votes, and the
    host working through Q&A all come from here. */
@@ -101,7 +101,8 @@ function takeQuestion(preferMine = false) {
   if (!open.length) return;
   const mine = open.find((q) => q.me);
   const q = preferMine && mine ? mine : [...open].sort((a, b) => b.votes - a.votes)[0];
-  const answers = [...ANSWER_LINES].sort(() => Math.random() - 0.5).slice(0, 2);
+  // a resume gets specific feedback, three lines read off the page
+  const answers = q.resume ? [...RESUME_LINES].sort(() => Math.random() - 0.5).slice(0, 3) : [...ANSWER_LINES].sort(() => Math.random() - 0.5).slice(0, 2);
   script = [{ text: q.text, asker: q.me ? "you" : q.who, qid: q.id }, ...answers.map((text) => ({ text }))];
 }
 
@@ -188,7 +189,10 @@ export function startStudio() {
     const age = (Date.now() - s.startedAt) / 1000;
     const target = Math.min(540, 12 + age * 8);
     const v = Math.max(0, Math.round(s.viewers + (target - s.viewers) * 0.25 + rand(-2, 3)));
-    set({ viewers: v, peak: Math.max(s.peak, v) });
+    // some of the room follows you; more of them right after you answer
+    const answered = s.questions.filter((q) => q.answered).length;
+    const gained = Math.random() < Math.min(0.9, v / 260 + answered * 0.15) ? 1 : 0;
+    set({ viewers: v, peak: Math.max(s.peak, v), newFollowers: s.newFollowers + gained });
   });
   tick(1200, 3000, () => {
     const s = st();

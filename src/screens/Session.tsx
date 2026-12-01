@@ -160,7 +160,7 @@ function Recording({ s }: { s: Session }) {
               <span className="w-[52px] flex-none text-[15px] font-[650] tnum" style={{ color: i === cur ? "var(--g)" : "var(--ink-3)" }}>{timecode(q.t)}</span>
               <div className="grow">
                 <p className="text-[16px] font-[600] leading-snug">{q.q}</p>
-                {q.asker && <p className="meta mt-0.5">{q.asker}</p>}
+                {q.asker && <p className="meta mt-0.5 row" style={{ gap: 6 }}>{q.asker}{q.resume && <span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: "var(--g-tint)", color: "var(--g)" }}>Resume feedback</span>}</p>}
               </div>
             </Press>
           ))}

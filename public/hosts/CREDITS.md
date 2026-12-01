@@ -22,6 +22,7 @@ with them.
 | ife | 52197 |
 | nina | 2951 |
 | rui | 4834 |
+| me (your camera in Go live) | 4844 |
 
 Each clip is center-cropped to 406×720 portrait, trimmed to 9–14 seconds,
 muted, and encoded H.264 at CRF 27 (`<id>.mp4`), with a poster frame

@@ -54,7 +54,7 @@ export function PressCard({ tour, onClick, ...p }: CardProps) {
 /* People and companies                                                 */
 /* ------------------------------------------------------------------ */
 
-const HAS_VIDEO = new Set(["priya", "marcus", "lena", "daniel", "aisha", "rebecca", "tomas"]);
+const HAS_VIDEO = new Set(["me", "priya", "marcus", "lena", "daniel", "aisha", "rebecca", "tomas"]);
 export const poster = (hostId: string) => asset(`hosts/${hostId}.jpg`);
 export const clip = (hostId: string) => (HAS_VIDEO.has(hostId) ? asset(`hosts/${hostId}.mp4`) : null);
 
@@ -80,10 +80,34 @@ export function Initial({ name, size = 32, me }: { name: string; size?: number; 
   );
 }
 
+/* Real company marks (public/logos, sources in CREDITS.md), each on a tile
+   shaped like that company's own app icon. */
+const LOGOS: Record<string, { src: string; bg: string; pad: number }> = {
+  stripe: { src: "logos/stripe.svg", bg: "#635bff", pad: 0.25 },
+  janestreet: { src: "logos/janestreet.svg", bg: "#fff", pad: 0.17 },
+  figma: { src: "logos/figma.svg", bg: "#fff", pad: 0.22 },
+  mckinsey: { src: "logos/mckinsey-white.svg", bg: "#051c2c", pad: 0.09 },
+  ramp: { src: "logos/ramp.png", bg: "#e4f222", pad: 0 },
+  goldman: { src: "logos/goldman.png", bg: "#fff", pad: 0 },
+  notion: { src: "logos/notion.svg", bg: "#fff", pad: 0.2 },
+  airbnb: { src: "logos/airbnb.svg", bg: "#ff385c", pad: 0.22 },
+};
+
 export function Logo({ c, size = 44 }: { c: Company; size?: number }) {
+  const l = LOGOS[c.id];
+  if (!l)
+    return (
+      <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.28, background: c.tone, fontSize: size * 0.46 }}>
+        {c.name.charAt(0)}
+      </span>
+    );
   return (
-    <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.28, background: c.tone, fontSize: size * 0.46 }}>
-      {c.name.charAt(0)}
+    <span
+      className="logo"
+      aria-label={c.name}
+      style={{ width: size, height: size, borderRadius: size * 0.26, background: l.bg, padding: size * l.pad, overflow: "hidden", boxShadow: l.bg === "#fff" ? "inset 0 0 0 1px rgba(17,17,18,.08)" : undefined }}
+    >
+      <img src={asset(l.src)} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
     </span>
   );
 }

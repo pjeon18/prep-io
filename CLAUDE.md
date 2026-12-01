@@ -25,10 +25,16 @@ the Pick Up standard, with real people on video and a self-playing tour.
 
 ## Docs
 
-`docs/CONCEPT.md` is the decision log (D1–D23). D19, the dark "On Air" version,
+`docs/CONCEPT.md` is the decision log (D1–D24). D19, the dark "On Air" version,
 was rejected; D20 set the product and D22 the current look. The V7 audit,
 Mobbin references and before/after shots are in `docs/revamp/`. `docs/PREP_PRD.md` predates both, so D20 wins on
 scope and look.
+
+## Positioning (Paul, D24)
+
+For people looking for jobs: connect directly with a professional in real time
+for recruiting advice and feedback. For professionals: build a professional
+following and brand. Paul writes the marketing copy; don't draft taglines.
 
 ## Principles (short form)
 
@@ -52,8 +58,10 @@ Font: Figtree. No router: the app is a phone.
   screen grows out of it (clip-path inset); everything else slides in.
 - `store/nav.ts`: the in-phone stack (`push`, `pop`, `swap`, `reset`,
   `say` for toasts, `rectOf`). `window.prepNav` in dev.
-- `store/useStore.ts`: the data store. Persists name, onboarded, fields,
-  reminders, savedRoles, following (key `prep-io-v7`). `window.prepStore` in dev.
+- `store/useStore.ts`: the data store. Persists name, role (seeker / pro),
+  pro (company, title, work email, verified), resume, myFollowers, mySessions,
+  onboarded, fields, reminders, savedRoles, following (key `prep-io-v7`).
+  `window.prepStore` in dev.
 - `lib/sim.ts`: viewer counts, the room engine (captions, chat, questions,
   upvotes, the host taking the top question), and the Go-live engine.
 - `data/seed.ts`: 8 companies, 14 hosts (one unverified), 7 live, 8 scheduled,
@@ -62,14 +70,18 @@ Font: Figtree. No router: the app is a phone.
   that holds its own buttons), `Face`, `HostMedia` (video for live hosts,
   still otherwise), `Live`, `Watching`, `Roll`, `FollowPill`, `RemindButton`,
   `BellToggle`, `Sheet`, `Chips`, `StatusBar`, `Back`, `Toast`, motion presets.
-- `screens/`: `Onboarding` (welcome + 3 steps), `Home`, `Room` (+ questions
+- `screens/`: `Onboarding` (welcome, then two doors: job seeker = fields,
+  follow, notify; professional = profile, verify; `gate` when a job seeker
+  taps Go live), `Channel` (a host's followers and past sessions), `Home`, `Room` (+ questions
   and roles sheets), `Session` (upcoming / recording), `Host`, `Companies` +
   `Company`, `Schedule`, `GoLive` (camera setup, 3-2-1, console, summary),
   `You`, `Search`.
 - `tour/`: `tour.ts` (the Watch script: a finger taps real elements found by
   `data-tour`, types into real fields; `stage()` puts the app in a known
   state), `Finger.tsx`, `DemoPanel.tsx` (Watch / Try / jump list).
+- `ui/Resume.tsx`: the resume thumbnail and the page shown while a host reviews it.
 - `ui/AppIcon.tsx`: the coffee-mug app icon (also `public/favicon.svg`).
+- `public/logos/`: real company marks used by `Logo` in `ui/kit.tsx`; sources in `CREDITS.md`.
 - `public/hosts/`: the host footage. See `CREDITS.md` there.
 
 Tokens live in `styles/app.css`: canvas `#f6f6f7`, card `#fff`, ink

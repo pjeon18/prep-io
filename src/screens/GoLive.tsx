@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { findCompany, findHost } from "../data/seed";
+import { findCompany, type Host } from "../data/seed";
 import { useStore, type Question } from "../store/useStore";
 import { useNav } from "../store/nav";
 import { startStudio, stopStudio } from "../lib/sim";
@@ -8,9 +8,16 @@ import { timecode, useNow } from "../lib/format";
 import { Face, HostMedia, Live, Name, Press, Roll, Sheet, StatusBar, Watching, pop } from "../ui/kit";
 import { Briefcase, Check, Flip, Mic, Up, X } from "../components/icons";
 
-/* You go live as a verified Stripe recruiter. */
-const ME = findHost("priya");
-const CO = findCompany(ME.companyId);
+/* You go live as yourself: your own camera ("me" in public/hosts, a clip no
+   host uses), your name, and the employer you verified (Go live is gated on a
+   verified professional profile; see App's Go live button). */
+const usePro = () => {
+  const name = useStore((x) => x.name);
+  const pro = useStore((x) => x.pro);
+  const co = findCompany(pro?.companyId ?? "stripe");
+  const me: Host = { id: "me", name, title: pro?.title || "Professional", companyId: co.id, kind: "employee", verified: !!pro?.verified, via: "Work email", since: "2026", bio: "" };
+  return { me, co };
+};
 
 export default function GoLive() {
   const studio = useStore((x) => x.studio);
@@ -27,14 +34,14 @@ export default function GoLive() {
   return (
     <div className="absolute inset-0 on-dark">
       <motion.div className="absolute inset-0" animate={{ scale: phase === "ended" ? 1.08 : 1, filter: phase === "ended" ? "blur(18px)" : "blur(0px)" }} transition={{ duration: 0.8 }}>
-        <HostMedia hostId={ME.id} playing={phase !== "ended"} />
+        <HostMedia hostId="me" playing={phase !== "ended"} />
       </motion.div>
       <div className="shade-top" style={{ height: 360, background: "linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.28) 60%, rgba(0,0,0,0))" }} />
       <div className="shade-bot" style={{ height: "48%" }} />
       <StatusBar light />
       {phase === "setup" && !counting && <Setup onGo={() => setCounting(true)} />}
       <AnimatePresence>{counting && <Countdown onDone={() => (setCounting(false), useStore.getState().goLive(), startStudio())} />}</AnimatePresence>
-      {phase === "live" && <Console onEnd={(ms) => (setEndedAfter(ms), stopStudio(), useStore.getState().endStudio())} />}
+      {phase === "live" && <Console onEnd={(ms) => (setEndedAfter(ms), stopStudio(), useStore.getState().endStudio(ms))} />}
       <AnimatePresence>{phase === "ended" && <Summary ms={endedAfter} />}</AnimatePresence>
     </div>
   );
@@ -46,6 +53,7 @@ function Setup({ onGo }: { onGo: () => void }) {
   const studio = useStore((x) => x.studio);
   const patch = useStore((x) => x.studioSetup);
   const pop_ = useNav((x) => x.pop);
+  const { me, co: CO } = usePro();
   const [roles, setRoles] = useState(false);
   const title = studio?.title ?? "";
   const kind = studio?.kind ?? "hiring";
@@ -61,8 +69,8 @@ function Setup({ onGo }: { onGo: () => void }) {
       </div>
       <div className="absolute inset-x-5 top-[122px]">
         <div className="row text-white" style={{ gap: 10 }}>
-          <Face id={ME.id} size={34} ring />
-          <span className="text-[15px] font-[650]"><Name host={ME} size={15} /></span>
+          <Face id="me" size={34} ring />
+          <span className="text-[15px] font-[650]"><Name host={me} size={15} /></span>
           <span className="text-[15px] text-white/75">{CO.name}</span>
         </div>
         <textarea
@@ -162,6 +170,13 @@ function Console({ onEnd }: { onEnd: (ms: number) => void }) {
           <Live />
           <Watching value={studio.viewers} />
           <span className="count tnum">{timecode((now - studio.startedAt) / 1000)}</span>
+          <AnimatePresence>
+            {studio.newFollowers > 0 && (
+              <motion.span data-tour="new-followers" className="count" style={{ background: "rgba(15,92,59,.85)" }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: pop }}>
+                +<Roll value={studio.newFollowers} /> {studio.newFollowers === 1 ? "follower" : "followers"}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
         <Press tour="end" className="pill" style={{ background: "rgba(229,72,77,.92)", color: "#fff", height: 34 }} onClick={() => setConfirm(true)}>End</Press>
       </div>
@@ -227,9 +242,11 @@ function Console({ onEnd }: { onEnd: (ms: number) => void }) {
 
 function Summary({ ms }: { ms: number }) {
   const studio = useStore((x) => x.studio)!;
+  const total = useStore((x) => x.myFollowers);
+  const reset = useNav((x) => x.reset);
   const pop_ = useNav((x) => x.pop);
   const answered = studio.questions.filter((q) => q.answered).length;
-  const tiles: [string, number | string][] = [
+  const tiles: [string, number][] = [
     ["Peak viewers", studio.peak],
     ["Questions asked", studio.questions.length],
     ["Answered", answered],
@@ -238,23 +255,32 @@ function Summary({ ms }: { ms: number }) {
   return (
     <motion.div className="absolute inset-0 flex flex-col text-[var(--ink)]" style={{ background: "var(--canvas)", zIndex: 40 }} initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 300, damping: 34 }}>
       <StatusBar />
-      <div className="px-5" style={{ paddingTop: 70 }}>
-        <p className="body">Session ended</p>
-        <p className="big tnum mt-1">{timecode(ms / 1000)}</p>
-        <p className="h3 mt-3" style={{ textWrap: "balance" }}>{studio.title}</p>
-      </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 px-5">
-        {tiles.map(([label, n], i) => (
-          <motion.div key={label} className="cd" style={{ padding: 18, borderRadius: 22 }} initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.25 + i * 0.07, duration: 0.5, ease: pop }}>
-            <p className="text-[36px] font-[650] tracking-[-0.035em] tnum"><Roll value={Number(n)} /></p>
-            <p className="meta">{label}</p>
+      <div className="relative grow">
+        <div className="scroll">
+          <div className="px-5" style={{ paddingTop: 70 }}>
+            <p className="body">Session ended after {timecode(ms / 1000)}</p>
+            <p className="h3 mt-1" style={{ textWrap: "balance" }}>{studio.title}</p>
+          </div>
+          {/* the following you built is the headline for a host */}
+          <motion.div className="mx-5 mt-5 overflow-hidden text-white" style={{ padding: 20, borderRadius: 24, background: "var(--g-flare)", boxShadow: "var(--g-rim)" }} initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.5, ease: pop }}>
+            <p className="text-[15px] font-semibold text-white/80">{studio.newFollowers === 1 ? "New follower" : "New followers"}</p>
+            <p className="big tnum mt-1">+<Roll value={studio.newFollowers} /></p>
+            <p className="mt-2 text-[15px] text-white/85"><Roll value={total} /> {total === 1 ? "person follows" : "people follow"} you now. They get a notification the next time you go live.</p>
           </motion.div>
-        ))}
+          <div className="mt-3 grid grid-cols-2 gap-3 px-5">
+            {tiles.map(([label, n], i) => (
+              <motion.div key={label} className="cd" style={{ padding: 18, borderRadius: 22 }} initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.3 + i * 0.07, duration: 0.5, ease: pop }}>
+                <p className="text-[32px] font-[650] tracking-[-0.035em] tnum"><Roll value={n} /></p>
+                <p className="meta">{label}</p>
+              </motion.div>
+            ))}
+          </div>
+          <p className="body px-5 mt-5 pb-6">Your recording is on your channel. Each answered question is a chapter viewers can jump to.</p>
+        </div>
       </div>
-      <p className="body px-5 mt-6">Your recording is ready. Each answered question is a chapter viewers can jump to.</p>
-      <div className="grow" />
-      <div className="px-5 pb-10">
-        <Press tour="summary-done" className="btn" onClick={pop_}>Done</Press>
+      <div className="flex flex-col gap-1 px-5 pb-9 pt-3">
+        <Press tour="summary-channel" className="btn" onClick={() => reset([{ name: "channel" }])}>See your channel</Press>
+        <Press tour="summary-done" className="btn quiet" onClick={pop_}>Done</Press>
       </div>
     </motion.div>
   );

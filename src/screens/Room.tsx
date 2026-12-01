@@ -5,7 +5,8 @@ import { useStore, type Question } from "../store/useStore";
 import { useNav } from "../store/nav";
 import { runningRoom, startRoom, stopRoom } from "../lib/sim";
 import { Chips, Face, FollowPill, HostMedia, Initial, Live, Name, Press, Sheet, StatusBar, Watching, pop, spring } from "../ui/kit";
-import { Bookmark, BookmarkFill, Briefcase, Check, Question as QIcon, Send, Up, X } from "../components/icons";
+import { Bookmark, BookmarkFill, Briefcase, Check, Plus, Question as QIcon, Send, Up, X } from "../components/icons";
+import { ResumePage, ResumeThumb } from "../ui/Resume";
 
 /** A live room: the host's camera fills the screen, chat drifts up over it,
     and questions live in a sheet where the room votes on what gets answered. */
@@ -81,9 +82,14 @@ export default function Room({ id }: { id: string }) {
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.48, ease: pop }}
               >
-                <p className="row text-[14px] font-[650]" style={{ gap: 8, color: "var(--g)" }}><Speaking /> {first} is answering</p>
-                <p className="mt-1.5 text-[17px] font-[650] leading-snug">{answering.text}</p>
-                <p className="meta mt-1">{answering.me ? "You asked this" : `Asked by ${answering.who}`}</p>
+                <div className="row" style={{ alignItems: "flex-start", gap: 14 }}>
+                  <div className="grow">
+                    <p className="row text-[14px] font-[650]" style={{ gap: 8, color: "var(--g)" }}><Speaking /> {first} is {answering.resume ? `reviewing ${answering.me ? "your" : `${answering.who}'s`} resume` : "answering"}</p>
+                    <p className="mt-1.5 text-[17px] font-[650] leading-snug">{answering.text}</p>
+                    <p className="meta mt-1">{answering.me ? "You asked this" : `Asked by ${answering.who}`}</p>
+                  </div>
+                  {answering.resume && <ResumeLive name={answering.me ? useStore.getState().name : answering.who} />}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -177,10 +183,13 @@ function Questions({ hostFirst }: { hostFirst: string }) {
   }, [all, sort, room?.answering]);
   const answering = all.find((q) => q.id === room?.answering);
   const done = all.filter((q) => q.answered);
+  const [attach, setAttach] = useState(false);
+  const resume = useStore((x) => x.resume);
   const go = () => {
     if (!t.trim()) return;
-    ask(t);
+    ask(t, attach && !!resume);
     setT("");
+    setAttach(false);
     listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
   return (
@@ -195,7 +204,7 @@ function Questions({ hostFirst }: { hostFirst: string }) {
       <div ref={listRef} className="grow overflow-y-auto px-5 pb-4" style={{ scrollbarWidth: "none" }}>
         {answering && (
           <div className="mt-2 rounded-[20px] p-4" style={{ background: "var(--g-tint)" }}>
-            <p className="text-[14px] font-[650]" style={{ color: "var(--g)" }}>{hostFirst} is answering</p>
+            <p className="text-[14px] font-[650]" style={{ color: "var(--g)" }}>{hostFirst} is {answering.resume ? "reviewing a resume" : "answering"}</p>
             <p className="mt-1 text-[17px] font-[650] leading-snug">{answering.text}</p>
             <p className="meta mt-1">{answering.me ? "You asked this" : `Asked by ${answering.who}`}</p>
           </div>
@@ -218,6 +227,13 @@ function Questions({ hostFirst }: { hostFirst: string }) {
         )}
       </div>
       <div className="px-4 pb-6 pt-2" style={{ borderTop: "1px solid var(--line)" }}>
+        {resume && (
+          <Press tour="attach-resume" className="mb-2 row rounded-[14px] px-3 py-2 text-[15px] font-semibold" style={{ gap: 10, background: attach ? "var(--g-tint)" : "var(--fill)", color: attach ? "var(--g)" : "var(--ink-2)", boxShadow: attach ? "inset 0 0 0 1.5px var(--g)" : undefined }} onClick={() => setAttach(!attach)}>
+            <ResumeThumb size={24} />
+            <span className="grow text-left">{attach ? "Your resume is attached for feedback" : "Attach my resume for feedback"}</span>
+            {attach ? <Check size={18} /> : <Plus size={18} />}
+          </Press>
+        )}
         <div className="askbar light">
           <input data-tour="ask-input" value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => e.key === "Enter" && go()} placeholder={`Ask ${hostFirst} a question`} />
           <AnimatePresence>{t.trim() && <motion.button data-tour="ask-send" className="send" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.3, ease: pop }} onClick={go} aria-label="Ask"><Up size={18} /></motion.button>}</AnimatePresence>
@@ -236,7 +252,7 @@ function QRow({ q }: { q: Question }) {
       <Initial name={q.me ? "Y" : q.who} size={30} me={q.me} />
       <div className="grow">
         <p className="text-[16px] font-[600] leading-snug">{q.text}</p>
-        <p className="meta mt-0.5">{q.me ? "Your question" : q.who}</p>
+        <p className="meta mt-0.5 row" style={{ gap: 6 }}>{q.me ? "Your question" : q.who}{q.resume && <span className="row rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ gap: 4, background: "var(--g-tint)", color: "var(--g)" }}>Resume attached</span>}</p>
       </div>
       <Press
         tour={q.me ? "vote-mine" : `vote-${q.id}`}
@@ -282,4 +298,14 @@ function Roles({ sessionId }: { sessionId: string }) {
       </div>
     </div>
   );
+}
+
+/** The resume on screen while the host reads it, one line lighting up at a time. */
+function ResumeLive({ name }: { name: string }) {
+  const [hl, setHl] = useState(1);
+  useEffect(() => {
+    const t = setInterval(() => setHl((h) => (h + 3) % 13), 1400);
+    return () => clearInterval(t);
+  }, []);
+  return <ResumePage name={name.replace(/[._]/g, " ")} highlight={hl} />;
 }

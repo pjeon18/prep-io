@@ -47,6 +47,8 @@ export interface Host {
   via?: string;
   since: string;
   bio: string;
+  /** people following this host; your follow adds one */
+  followers?: number;
 }
 
 export interface Chapter {
@@ -55,6 +57,8 @@ export interface Chapter {
   q: string;
   asker: string;
   a: string[];
+  /** the asker attached their resume and got feedback on it */
+  resume?: boolean;
 }
 
 export interface Session {
@@ -179,20 +183,20 @@ export const COMPANIES: Company[] = [
 ];
 
 export const HOSTS: Host[] = [
-  { id: "priya", name: "Hannah Novak", title: "University Recruiting Lead", companyId: "stripe", kind: "recruiter", verified: true, via: "Work email", since: "2019", bio: "Runs new-grad and intern hiring for Stripe engineering. Reads roughly 4,000 resumes a season." },
-  { id: "oliver", name: "Oliver Grant", title: "Software Engineer, Payments", companyId: "stripe", kind: "employee", verified: true, via: "Work email", since: "2023", bio: "Joined from the 2023 new-grad class. Works on card authorization." },
-  { id: "marcus", name: "Marcus Oyelaran", title: "Trader", companyId: "janestreet", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Physics undergrad, interned on the desk in 2022, returned full-time." },
-  { id: "lena", name: "Leo Marchetti", title: "Senior Product Designer", companyId: "figma", kind: "employee", verified: true, via: "Work email", since: "2020", bio: "Designs FigJam. Sits on the design hiring committee." },
-  { id: "jordan", name: "Jordan Hale", title: "Design Recruiter", companyId: "figma", kind: "recruiter", verified: true, via: "Work email", since: "2021", bio: "Recruits product designers and design interns." },
-  { id: "daniel", name: "Daniel Price", title: "Recruiting Manager", companyId: "mckinsey", kind: "recruiter", verified: true, via: "Work email", since: "2017", bio: "Leads undergraduate recruiting for the Northeast offices." },
-  { id: "ife", name: "Ife Adeyemi", title: "Associate", companyId: "mckinsey", kind: "employee", verified: true, via: "Work email", since: "2024", bio: "Chemistry PhD, joined through the advanced-degree track." },
-  { id: "aisha", name: "Elena Ruiz", title: "Product Manager, Bill Pay", companyId: "ramp", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Moved from customer support to product in eighteen months." },
-  { id: "kevin", name: "Kabir Shah", title: "Technical Recruiter", companyId: "ramp", kind: "recruiter", verified: true, via: "Work email", since: "2023", bio: "Recruits engineers and APMs. Formerly at a staffing agency." },
-  { id: "rebecca", name: "Rebecca Stein", title: "Campus Recruiting Lead", companyId: "goldman", kind: "recruiter", verified: true, via: "Work email", since: "2016", bio: "Runs the IBD summer analyst program on the East Coast." },
-  { id: "sam", name: "Sam Haddad", title: "Investment Banking Analyst", companyId: "goldman", kind: "employee", verified: true, via: "Offer letter", since: "2025", bio: "First-year analyst in TMT. Summer analyst in 2024." },
-  { id: "tomas", name: "Theo Mensah", title: "Data Scientist", companyId: "notion", kind: "employee", verified: true, via: "Work email", since: "2021", bio: "Owns activation metrics. Previously an economist." },
-  { id: "rui", name: "Rui Tanaka", title: "Former Data Intern", companyId: "notion", kind: "employee", verified: false, since: "2025", bio: "Interned on the growth data team in summer 2025. Verification pending." },
-  { id: "nina", name: "Nina Alvarez", title: "Software Engineer", companyId: "airbnb", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Bootcamp graduate, came in through the Connect apprenticeship." },
+  { id: "priya", name: "Hannah Novak", followers: 18420, title: "University Recruiting Lead", companyId: "stripe", kind: "recruiter", verified: true, via: "Work email", since: "2019", bio: "Runs new-grad and intern hiring for Stripe engineering. Reads roughly 4,000 resumes a season." },
+  { id: "oliver", name: "Oliver Grant", followers: 2310, title: "Software Engineer, Payments", companyId: "stripe", kind: "employee", verified: true, via: "Work email", since: "2023", bio: "Joined from the 2023 new-grad class. Works on card authorization." },
+  { id: "marcus", name: "Marcus Oyelaran", followers: 9640, title: "Trader", companyId: "janestreet", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Physics undergrad, interned on the desk in 2022, returned full-time." },
+  { id: "lena", name: "Leo Marchetti", followers: 12880, title: "Senior Product Designer", companyId: "figma", kind: "employee", verified: true, via: "Work email", since: "2020", bio: "Designs FigJam. Sits on the design hiring committee." },
+  { id: "jordan", name: "Jordan Hale", followers: 4120, title: "Design Recruiter", companyId: "figma", kind: "recruiter", verified: true, via: "Work email", since: "2021", bio: "Recruits product designers and design interns." },
+  { id: "daniel", name: "Daniel Price", followers: 6550, title: "Recruiting Manager", companyId: "mckinsey", kind: "recruiter", verified: true, via: "Work email", since: "2017", bio: "Leads undergraduate recruiting for the Northeast offices." },
+  { id: "ife", name: "Ife Adeyemi", followers: 1970, title: "Associate", companyId: "mckinsey", kind: "employee", verified: true, via: "Work email", since: "2024", bio: "Chemistry PhD, joined through the advanced-degree track." },
+  { id: "aisha", name: "Elena Ruiz", followers: 7310, title: "Product Manager, Bill Pay", companyId: "ramp", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Moved from customer support to product in eighteen months." },
+  { id: "kevin", name: "Kabir Shah", followers: 3040, title: "Technical Recruiter", companyId: "ramp", kind: "recruiter", verified: true, via: "Work email", since: "2023", bio: "Recruits engineers and APMs. Formerly at a staffing agency." },
+  { id: "rebecca", name: "Rebecca Stein", followers: 15200, title: "Campus Recruiting Lead", companyId: "goldman", kind: "recruiter", verified: true, via: "Work email", since: "2016", bio: "Runs the IBD summer analyst program on the East Coast." },
+  { id: "sam", name: "Sam Haddad", followers: 2680, title: "Investment Banking Analyst", companyId: "goldman", kind: "employee", verified: true, via: "Offer letter", since: "2025", bio: "First-year analyst in TMT. Summer analyst in 2024." },
+  { id: "tomas", name: "Theo Mensah", followers: 5420, title: "Data Scientist", companyId: "notion", kind: "employee", verified: true, via: "Work email", since: "2021", bio: "Owns activation metrics. Previously an economist." },
+  { id: "rui", name: "Rui Tanaka", followers: 310, title: "Former Data Intern", companyId: "notion", kind: "employee", verified: false, since: "2025", bio: "Interned on the growth data team in summer 2025. Verification pending." },
+  { id: "nina", name: "Nina Alvarez", followers: 8790, title: "Software Engineer", companyId: "airbnb", kind: "employee", verified: true, via: "Work email", since: "2022", bio: "Bootcamp graduate, came in through the Connect apprenticeship." },
 ];
 
 const GENERIC_Q = [
@@ -441,6 +445,7 @@ export const SESSIONS: Session[] = [
       { t: 240, q: "Which language should I interview in?", asker: "Alex, Georgia Tech", a: ["The one you think in. We have interviewers for all the common ones.", "Switching languages to impress us costs you more than it earns."] },
       { t: 915, q: "What happens if I don't finish the problem?", asker: "Hana, UCLA", a: ["It happens constantly. We score how you got there.", "A clear partial solution beats a silent full one."] },
       { t: 1620, q: "Do you ask LeetCode hards?", asker: "Ben, Waterloo", a: ["No. Our problems are closer to real work, with more reading and less trickery."] },
+      { t: 1980, q: "Can you look at my resume before I apply?", asker: "Maya, Michigan", resume: true, a: ["Okay, I've got it up. Your strongest project is buried at the bottom.", "Move it to the top and say who used it and what changed.", "Drop the coursework list. Your projects already show it."] },
       { t: 2400, q: "How are interns matched to teams?", asker: "Grace, NYU", a: ["After the offer, from a short survey and a call with two or three managers."] },
       { t: 3120, q: "Can interns get return offers every year?", asker: "Omar, Purdue", a: ["Most of our new-grad class comes from last summer's interns.", "Return offers aren't guaranteed, but they're the default outcome."] },
     ],
@@ -527,6 +532,17 @@ export const SESSIONS: Session[] = [
       { t: 1400, q: "Does negotiating ever get an offer pulled?", asker: "Mia, Northwestern", a: ["Almost never, if you're respectful. I've seen it once, and it wasn't the ask."] },
     ],
   },
+];
+
+/* What a host says while reviewing a resume someone attached to a question. */
+export const RESUME_LINES = [
+  "Okay, I've got your resume up. First thing: your best project is on the second page.",
+  "Move it to the top and lead with what it did, not the class it was for.",
+  "Your bullets say what you worked on. Say what changed because of you.",
+  "Cut the objective line. Nobody reads it, and it pushes the good stuff down.",
+  "Your skills list is long. Keep the three you'd want to be interviewed in.",
+  "The internship line is strong. Put a number on it if you have one.",
+  "One page is right for you. This is close, just tighten the spacing.",
 ];
 
 /* Generic answer lines when the host takes a question from Q&A. */

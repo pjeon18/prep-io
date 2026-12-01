@@ -8,8 +8,9 @@ import { spring } from "../ui/kit";
 import { ChevronRight } from "../components/icons";
 import { stage, stop, useTour, watch } from "./tour";
 
-const JUMPS: [string, Route[], { onboarded?: boolean; tab?: Tab; fresh?: boolean }?][] = [
+const JUMPS: [string, Route[], { onboarded?: boolean; tab?: Tab; fresh?: boolean; pro?: boolean }?][] = [
   ["Welcome and onboarding", [{ name: "welcome" }], { onboarded: false, fresh: true }],
+  ["Sign up as a professional", [{ name: "onboard", step: "profile" }], { onboarded: false, fresh: true }],
   ["Live (home)", []],
   ["A live room", [{ name: "room", id: "stripe-resumes" }]],
   ["A session coming up", [{ name: "session", id: "stripe-loop" }]],
@@ -17,7 +18,8 @@ const JUMPS: [string, Route[], { onboarded?: boolean; tab?: Tab; fresh?: boolean
   ["A host's page", [{ name: "host", id: "priya" }]],
   ["A company", [{ name: "company", id: "stripe" }]],
   ["Schedule", [], { tab: "schedule" }],
-  ["Go live as a host", [{ name: "golive" }]],
+  ["Go live as a host", [{ name: "golive" }], { pro: true }],
+  ["A host's own channel", [{ name: "channel" }], { pro: true }],
 ];
 
 /** Beside the phone: watch the tour, or try it yourself. Hidden on phones. */

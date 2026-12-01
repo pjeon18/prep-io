@@ -6,15 +6,20 @@ import { create } from "zustand";
 
 export type Tab = "live" | "schedule" | "companies";
 
+/** Onboarding steps. Job seekers: role, fields, follow, notify.
+    Professionals: role, profile, verify. `gate` = a job seeker who tapped Go live. */
+export type Step = "role" | "fields" | "follow" | "notify" | "profile" | "verify";
+
 export type Route =
   | { name: "welcome" }
-  | { name: "onboard"; step: 0 | 1 | 2 }
+  | { name: "onboard"; step: Step; gate?: boolean }
   | { name: "room"; id: string }
   | { name: "session"; id: string }
   | { name: "host"; id: string }
   | { name: "company"; id: string }
   | { name: "golive" }
   | { name: "you" }
+  | { name: "channel" }
   | { name: "search" };
 
 export interface Rect { x: number; y: number; w: number; h: number; W: number; H: number }

@@ -81,7 +81,7 @@ async function type(sel: string, text: string, id: number) {
 }
 
 /** Put the app in a known state and land on a screen. */
-export function stage(routes: Route[], opts: { onboarded?: boolean; tab?: Tab; fresh?: boolean } = {}) {
+export function stage(routes: Route[], opts: { onboarded?: boolean; tab?: Tab; fresh?: boolean; pro?: boolean } = {}) {
   stopRoom();
   stopStudio();
   const s = useStore.getState();
@@ -89,7 +89,8 @@ export function stage(routes: Route[], opts: { onboarded?: boolean; tab?: Tab; f
     onboarded: opts.onboarded ?? true,
     room: null,
     studio: null,
-    ...(opts.fresh ? { fields: [], following: [], reminders: [], savedRoles: [] } : {}),
+    ...(opts.fresh ? { fields: [], following: [], reminders: [], savedRoles: [], role: null, pro: null, myFollowers: 0, mySessions: [] } : {}),
+    ...(opts.pro ? { role: "pro" as const, pro: { companyId: "stripe", title: "Software Engineer", email: "alex@stripe.com", verified: true } } : {}),
   });
   void s;
   useNav.getState().reset(routes, opts.tab ?? "live");
@@ -101,33 +102,36 @@ type Step = [caption: string, act: (id: number) => Promise<void>];
 
 const STEPS: Step[] = [
   ["Start a new account.", async (id) => { await sleep(1400, id); await tap("get-started", id); }],
+  ["There are two doors. This is the side for people looking for a job.", async (id) => { await sleep(900, id); await tap("role-seeker", id); }],
   ["Pick what you're looking for.", async (id) => { await tap("field-engineering", id); await tap("field-product", id); await tap("continue", id); }],
   ["Follow companies to hear when their people go live.", async (id) => { await tap("ob-follow-stripe", id); await tap("ob-follow-figma", id); await tap("continue", id); }],
-  ["Turn on notifications.", async (id) => { await tap("notify-on", id); await sleep(1600, id); }],
-  ["Home starts with who is live right now.", async (id) => { await sleep(2600, id); }],
-  ["Join a room. The host's camera fills the screen.", async (id) => { await tap('[data-tour^="hero-"]', id); await sleep(4200, id); }],
-  ["Questions have their own list, where the room votes.", async (id) => { await tap("questions", id); await sleep(1200, id); }],
-  ["Ask the host something.", async (id) => { await type("ask-input", "Do you look at GitHub for new grads?", id); await tap("ask-send", id); await sleep(1200, id); }],
-  ["Upvote a question you want answered too.", async (id) => { await tap('[data-tour^="vote-"]:not([data-tour="vote-mine"])', id); await sleep(1400, id); await tap(".scrim", id); }],
-  ["The host takes the top question and answers it on camera.", async (id) => {
+  ["Turn on notifications.", async (id) => { await tap("notify-on", id); await sleep(1400, id); }],
+  ["Home starts with who is live right now.", async (id) => { await sleep(2400, id); }],
+  ["Join a room. The host's camera fills the screen.", async (id) => { await tap('[data-tour^="hero-"]', id); await sleep(3800, id); }],
+  ["Questions have their own list, where the room votes.", async (id) => { await tap("questions", id); await sleep(1000, id); }],
+  ["Ask the host directly, with your resume attached for feedback.", async (id) => { await tap("attach-resume", id); await type("ask-input", "Can you look at my resume before I apply?", id); await tap("ask-send", id); await sleep(1000, id); }],
+  ["Upvote a question you want answered too.", async (id) => { await tap('[data-tour^="vote-"]:not([data-tour="vote-mine"])', id); await sleep(1200, id); await tap(".scrim", id); }],
+  ["The host pulls up your resume and gives feedback live.", async (id) => {
     debugAnswerMine();
     await find("answering", id, 9000);
-    await sleep(6500, id);
+    await sleep(9000, id);
   }],
   ["Follow the host, then leave the room.", async (id) => { await tap("room-follow", id); await sleep(800, id); await tap("room-close", id); await sleep(900, id); }],
-  ["Plan ahead from the schedule.", async (id) => { await tap("tab-schedule", id); await sleep(1200, id); await tap('[data-tour^="sched-"]', id); await sleep(1400, id); }],
-  ["Set a reminder for the room.", async (id) => { await tap("remind", id); await sleep(2200, id); await tap("back", id); await tap("tab-live", id); await sleep(800, id); }],
-  ["Hosts go live from the same app.", async (id) => { await tap("fab", id); await sleep(900, id); await type("golive-title", "Intern applications, open Q&A", id); await tap("go", id); await sleep(3600, id); }],
+  ["Professionals use the same app to host.", async (id) => { await tap("fab", id); await sleep(1400, id); await tap("gate-setup", id); await sleep(600, id); }],
+  ["They add where they work and their title.", async (id) => { await tap("pro-co-stripe", id); await type("pro-title", "Software Engineer", id); await tap("continue", id); }],
+  ["Then verify it with their work email.", async (id) => { await tap("send-code", id); await sleep(700, id); await tap("pro-autofill", id); await tap("verify", id); await sleep(900, id); }],
+  ["Title the session and go live.", async (id) => { await type("golive-title", "Intern applications, open Q&A", id); await tap("go", id); await sleep(3600, id); }],
   ["Questions arrive, most upvoted first. The host picks one.", async (id) => {
     await find("answer-top", id, 15000);
-    await sleep(1200, id);
+    await sleep(1000, id);
     await tap("answer-top", id);
-    await sleep(4200, id);
+    await sleep(3600, id);
     await tap("answered", id);
-    await sleep(1200, id);
   }],
+  ["People in the room follow you while you talk.", async (id) => { await find("new-followers", id, 20000); await sleep(3500, id); }],
   ["End the session.", async (id) => { await tap("end", id); await tap("end-confirm", id); await sleep(800, id); }],
-  ["It becomes a recording, chaptered by question.", async (id) => { await sleep(4200, id); await tap("summary-done", id); await sleep(600, id); }],
+  ["The summary leads with the following you built.", async (id) => { await sleep(3800, id); await tap("summary-channel", id); await sleep(800, id); }],
+  ["Your channel keeps every session, chaptered by the questions you answered.", async (id) => { await sleep(4200, id); }],
 ];
 
 export async function watch() {

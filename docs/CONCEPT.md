@@ -416,6 +416,44 @@ outline, which looked fake (especially the Dynamic Island).
   around the island, and a home indicator that turns light over video. The
   device scales down to fit short windows. At phone width all of it is hidden.
 
+### D24 — Real company logos, your own camera, and two audiences (2026-12-01)
+
+- **Logos:** every company shows its real mark on a tile shaped like that
+  company's own app icon (`public/logos`, sources in `CREDITS.md`): Stripe and
+  Airbnb white on their brand colour, McKinsey white on navy, Notion and Figma
+  and Jane Street on white, Ramp and Goldman Sachs from their own app icons.
+  The letter tiles are only a fallback now.
+- **Go live is you:** it used to show Hannah Novak's camera because the demo
+  went live as her. It now shows your own camera (`public/hosts/me.*`, a clip
+  no host uses) under your own name. The demo gives you a verified job at
+  Stripe so there are roles to pin. Your face is also your avatar on Home and
+  the You page.
+- **Positioning (Paul):** for people looking for jobs, Prep is a chance to
+  connect directly with a professional in real time for recruiting advice and
+  feedback. For professionals, it is a way to build a professional following
+  and brand. Paul writes any marketing copy that says this; the product shows
+  it without slogans, in three ways Paul approved and that are now built:
+  - **Two doors.** Get started asks "How will you use Prep?": looking for a job
+    (fields, companies, notifications, as before) or a professional (where you
+    work and your title, then a code sent to your work email). A job seeker who
+    taps Go live gets a sheet explaining that hosts verify where they work, then
+    the same two professional steps, then the camera. Go live is gated on a
+    verified profile, which keeps "verified means verified".
+  - **Feedback on your resume.** When asking a question you can attach your
+    resume. The host pulls it up on screen ("Hannah is reviewing your resume",
+    with the page beside the question) and reads specific feedback
+    (`RESUME_LINES`). Recordings mark those chapters "Resume feedback".
+  - **Following you can see.** Host pages lead with followers. While you're
+    live, new followers count up in the top bar (simulated in `lib/sim.ts`,
+    faster as the room grows and as you answer). The end summary leads with
+    new followers, and "Your channel" keeps your follower count, sessions
+    hosted, questions answered, best room, and every session with its answered
+    questions as chapters. Followers start at zero for a new professional.
+- **Tour:** 21 steps, about 113 s, covering both sides: sign up as a job
+  seeker, ask with your resume attached, see it reviewed, then set up a
+  professional profile, go live, gain followers, and end on your channel. The
+  schedule step was cut for length.
+
 ## 6. Open questions
 
 Tracked in PRD §14; raise new ones here first, promote when decided.

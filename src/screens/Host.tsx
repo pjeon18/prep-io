@@ -14,6 +14,7 @@ export default function HostPage({ id }: { id: string }) {
   const live = mine.find((s) => s.status === "live");
   const upcoming = mine.filter((s) => s.status === "scheduled");
   const recs = mine.filter((s) => s.status === "recorded");
+  const followed = useStore((x) => x.following.includes(id));
   const [tab, setTab] = useState<"upcoming" | "recordings">(upcoming.length || !recs.length ? "upcoming" : "recordings");
   const list = tab === "upcoming" ? upcoming : recs;
 
@@ -44,9 +45,9 @@ export default function HostPage({ id }: { id: string }) {
         </div>
 
         <div className="mt-6 grid grid-cols-3 gap-2.5">
+          <Stat n={(host.followers ?? 0) + (followed ? 1 : 0)} label="Followers" />
           <Stat n={upcoming.length} label="Upcoming" />
           <Stat n={recs.length} label="Recordings" />
-          <Stat n={recs.reduce((a, s) => a + (s.chapters?.length ?? 0), 0)} label="Answered" />
         </div>
       </div>
 

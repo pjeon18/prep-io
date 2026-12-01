@@ -21,6 +21,30 @@ export interface Question {
   voted?: boolean;
   me?: boolean;
   answered?: boolean;
+  /** the asker attached their resume for feedback */
+  resume?: boolean;
+}
+
+export type Role = "seeker" | "pro";
+
+/** A professional's profile. Verified means a code reached their work email. */
+export interface Pro {
+  companyId: string;
+  title: string;
+  email: string;
+  verified: boolean;
+}
+
+/** A session you hosted, kept so your channel can show it. */
+export interface MySession {
+  id: number;
+  title: string;
+  at: number;
+  minutes: number;
+  peak: number;
+  asked: number;
+  answered: string[];
+  newFollowers: number;
 }
 
 export interface Caption {
@@ -46,6 +70,7 @@ export interface Studio {
   startedAt: number;
   viewers: number;
   peak: number;
+  newFollowers: number;
   chat: ChatMsg[];
   questions: Question[];
 }
@@ -57,6 +82,11 @@ interface State {
   studio: Studio | null;
 
   name: string;
+  role: Role | null;
+  pro: Pro | null;
+  resume: string | null;
+  myFollowers: number;
+  mySessions: MySession[];
   onboarded: boolean;
   fields: Field[];
   reminders: string[];
@@ -66,10 +96,12 @@ interface State {
   joinRoom: (id: string) => void;
   leaveRoom: () => void;
   sendChat: (text: string) => void;
-  ask: (text: string) => void;
+  ask: (text: string, resume?: boolean) => void;
   upvote: (qid: number) => void;
 
   finishOnboarding: () => void;
+  setRole: (r: Role) => void;
+  setPro: (patch: Partial<Pro>) => void;
   toggleField: (f: Field) => void;
   toggleReminder: (id: string) => void;
   toggleSavedRole: (id: string) => void;
@@ -78,7 +110,7 @@ interface State {
   studioSetup: (patch: Partial<Studio>) => void;
   goLive: () => void;
   markAnswered: (qid: number) => void;
-  endStudio: () => void;
+  endStudio: (ms: number) => void;
   closeStudio: () => void;
 
   reset: () => void;
@@ -100,6 +132,7 @@ const blankStudio = (): Studio => ({
   startedAt: 0,
   viewers: 0,
   peak: 0,
+  newFollowers: 0,
   chat: [],
   questions: [],
 });
@@ -115,6 +148,11 @@ export const useStore = create<State>()(
       studio: null,
 
       name: "Alex",
+      role: null,
+      pro: null,
+      resume: "Alex_Resume.pdf",
+      myFollowers: 0,
+      mySessions: [],
       onboarded: false,
       fields: [],
       reminders: ["figma-recruit"],
@@ -134,11 +172,11 @@ export const useStore = create<State>()(
         set({ room: { ...r, chat: [...r.chat, { id: nextId(), who: get().name, text: t, me: true }].slice(-120) } });
       },
 
-      ask: (text) => {
+      ask: (text, resume) => {
         const r = get().room;
         const t = text.trim();
         if (!r || !t) return;
-        set({ room: { ...r, questions: [...r.questions, { id: nextId(), who: get().name, text: t, votes: 1, voted: true, me: true }] } });
+        set({ room: { ...r, questions: [...r.questions, { id: nextId(), who: get().name, text: t, votes: 1, voted: true, me: true, resume: !!resume }] } });
       },
 
       upvote: (qid) => {
@@ -153,6 +191,8 @@ export const useStore = create<State>()(
       },
 
       finishOnboarding: () => set({ onboarded: true }),
+      setRole: (role) => set({ role }),
+      setPro: (patch) => set({ pro: { companyId: "stripe", title: "", email: "", verified: false, ...get().pro, ...patch } }),
       toggleField: (f) => set({ fields: get().fields.includes(f) ? get().fields.filter((x) => x !== f) : [...get().fields, f] }),
       toggleReminder: (id) => set({ reminders: toggle(get().reminders, id) }),
       toggleSavedRole: (id) => set({ savedRoles: toggle(get().savedRoles, id) }),
@@ -162,16 +202,27 @@ export const useStore = create<State>()(
       goLive: () => {
         const s = get().studio ?? blankStudio();
         if (!s.title.trim()) return;
-        set({ studio: { ...s, phase: "live", startedAt: Date.now(), viewers: 0, peak: 0, chat: [], questions: [] } });
+        set({ studio: { ...s, phase: "live", startedAt: Date.now(), viewers: 0, peak: 0, newFollowers: 0, chat: [], questions: [] } });
       },
       markAnswered: (qid) => {
         const s = get().studio;
         if (!s) return;
         set({ studio: { ...s, questions: s.questions.map((q) => (q.id === qid ? { ...q, answered: true } : q)) } });
       },
-      endStudio: () => {
+      endStudio: (ms) => {
         const s = get().studio;
-        if (s) set({ studio: { ...s, phase: "ended" } });
+        if (!s) return;
+        const mine: MySession = {
+          id: nextId(),
+          title: s.title,
+          at: s.startedAt,
+          minutes: Math.max(1, Math.round(ms / 60000)),
+          peak: s.peak,
+          asked: s.questions.length,
+          answered: s.questions.filter((q) => q.answered).map((q) => q.text),
+          newFollowers: s.newFollowers,
+        };
+        set({ studio: { ...s, phase: "ended" }, mySessions: [mine, ...get().mySessions], myFollowers: get().myFollowers + s.newFollowers });
       },
       closeStudio: () => set({ studio: null }),
 
@@ -182,7 +233,7 @@ export const useStore = create<State>()(
     }),
     {
       name: KEY,
-      partialize: (s) => ({ name: s.name, onboarded: s.onboarded, fields: s.fields, reminders: s.reminders, savedRoles: s.savedRoles, following: s.following }),
+      partialize: (s) => ({ name: s.name, role: s.role, pro: s.pro, resume: s.resume, myFollowers: s.myFollowers, mySessions: s.mySessions, onboarded: s.onboarded, fields: s.fields, reminders: s.reminders, savedRoles: s.savedRoles, following: s.following }),
     },
   ),
 );
